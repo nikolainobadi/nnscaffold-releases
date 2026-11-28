@@ -68,7 +68,7 @@ claude plugin marketplace add nikolainobadi/nn-skills-marketplace
 
 This replaces `nn-swift-skills`. Update existing package plugin references to the kebab-case names: `nn-argument-parser`, `nn-file-kit`, `nn-shell-kit`, `swift-picker-kit`, `console-progress-kit`, `mcp-server-kit`, `nn-swift-ui-kit`, and `nn-test-kit`. The last replaces the former `NnTesting` API reference plugin.
 
-Register `nn-private-skills-marketplace` before using commands that install test-writing or Firebase skills. `cli init`, `mcp init`, and `macos init` install `nn-testing`; `ios init` also installs `nn-ui-testing`. The debug-only `ios firebase` command installs `nn-fire-kit` and `nn-login-ui`, including with `--skip-project-setup`; its preview lists the planned skills.
+Register `nn-private-skills-marketplace` before using commands that install architecture, test-writing, or Firebase skills. `cli init` installs `nn-cli-architecture` and `mcp init` installs `nn-mcp-architecture` from this private marketplace; both also install `nn-scaffold` from `nn-skills-marketplace`. `cli init`, `mcp init`, and `macos init` install `nn-testing`; `ios init` also installs `nn-ui-testing`. The debug-only `ios firebase` command installs `nn-fire-kit` and `nn-login-ui`, including with `--skip-project-setup`; its preview lists the planned skills.
 
 For command arguments, flags, spec formats, working directories, and stopping conditions, install the `nn-scaffold` reference skill:
 
