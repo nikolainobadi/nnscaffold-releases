@@ -12,7 +12,7 @@ brew install nikolainobadi/nn/nnscaffold
 
 `nnscaffold cli add-command`, `nnscaffold cli add-prompter`, and `nnscaffold cli add-use-case` use testing modules in generated tests when matching modules are dependencies of the tool's test target. Imports without a matching testing dependency stay unchanged.
 
-New tools include an architecture check for tests importing production modules that have testing equivalents. Generated checks also cover command formatting, immediate picker confirmations, `UseCase` suffixes, dependency minimums, and warnings-as-errors settings.
+New tools include an architecture check for tests importing production modules that have testing equivalents. Generated checks also cover command formatting, immediate picker confirmations, `UseCase` suffixes, dependency minimums, and warnings-as-errors settings. They prohibit `mutating func` and `inout` parameters or closures in both the tool and Core package sources. Use the `nn-cli-architecture` catch-up workflow for existing tools: make domain rules return new values, and replace shared-state `(inout State) throws -> Outcome` update closures with `(State) throws -> (state: State, outcome: Outcome)`, writing the returned state inside the atomic update. Regenerate existing checks with `nnscaffold cli add-architecture-tests`.
 
 Before extending an existing tool, run `nnscaffold cli status` from the repository root to compare its `.nn-cli-architecture` marker with nnscaffold's version without changing files. Use the `nn-cli-architecture` catch-up workflow to bring an older tool up to date. Generated commands use `NnWorkflowCommand` and `NnStatelessResultsFormatter`; `cli init` requires NnArgumentParser 3.0.0 or later. Before adding generated commands to an existing tool, rename its commands' conformance from `NnFormattedWorkflowCommand` to `NnWorkflowCommand` and raise its NnArgumentParser requirement to 3.0.0 together.
 
@@ -34,7 +34,7 @@ When adding or reshaping commands with `nn-cli-architecture`, include a test pla
 
 ## macOS app setup
 
-`nnscaffold macos init` sets up a new Xcode project as a macOS app: it moves the app folder into the standard layout, adds an `AppLauncher` and blank `TestApp` for unit tests, creates UI and Testing packages and any missing unit and UI test targets, and links the packages to the appropriate targets. It also installs the NnSwiftUIKit and NnTesting skills when the `claude` command is available.
+`nnscaffold macos init` sets up a new Xcode project as a macOS app: it moves the app folder into the standard layout, adds an `AppLauncher` and blank `TestApp` for unit tests, creates UI and Testing packages and any missing unit and UI test targets, and links the packages to the appropriate targets. It also installs the `nn-swift-ui-kit`, `nn-test-kit`, and `nn-testing` skills when the `claude` command is available; see [Skills](#skills) for marketplace requirements.
 
 Run it from the project folder with Xcode closed. The project must use Xcode's JSON project format and a synchronized app folder with the original app files. Commit or stash changes in the app folder and project first. The app and generated packages target macOS 26; the app uses Swift 6 and treats warnings as errors.
 
@@ -44,6 +44,37 @@ nnscaffold macos init --bundle-id com.example.MyApp
 ```
 
 `--preview` shows the planned changes without writing files or installing skills. Replace `com.example.MyApp` with your app's bundle identifier; omit `--bundle-id` to choose interactively.
+
+## Existing app setup
+
+`nnscaffold app ui` creates `<Name>UI/` and links its library to an existing iOS or macOS app. `nnscaffold app testing` creates `<Name>Testing/`, adds missing unit and UI test targets, and links the testing libraries to the appropriate targets. Both derive package platforms and deployment target major versions from the app target and preserve app settings and source folders.
+
+Run these commands from the folder containing your Xcode project, with Xcode closed. They require a JSON-format project with one app target and no uncommitted project-file changes. The package folder being created must not already exist. For an app supporting both iOS and macOS, add any missing test targets in Xcode before running `app testing`.
+
+```sh
+nnscaffold app ui --preview
+nnscaffold app testing --preview
+```
+
+Remove `--preview` to apply the changes and install the skills: `app ui` installs `nn-swift-ui-kit`; `app testing` installs `nn-test-kit` and `nn-testing`, plus `nn-ui-testing` when the app supports iOS.
+
+## Skills
+
+Skill installation requires the `claude` command. Register the public marketplace before installing skills:
+
+```sh
+claude plugin marketplace add nikolainobadi/nn-skills-marketplace
+```
+
+This replaces `nn-swift-skills`. Update existing package plugin references to the kebab-case names: `nn-argument-parser`, `nn-file-kit`, `nn-shell-kit`, `swift-picker-kit`, `console-progress-kit`, `mcp-server-kit`, `nn-swift-ui-kit`, and `nn-test-kit`. The last replaces the former `NnTesting` API reference plugin.
+
+Register `nn-private-skills-marketplace` before using commands that install test-writing or Firebase skills. `cli init`, `mcp init`, and `macos init` install `nn-testing`; `ios init` also installs `nn-ui-testing`. The debug-only `ios firebase` command installs `nn-fire-kit` and `nn-login-ui`, including with `--skip-project-setup`; its preview lists the planned skills.
+
+For command arguments, flags, spec formats, working directories, and stopping conditions, install the `nn-scaffold` reference skill:
+
+```sh
+claude plugin install nn-scaffold@nn-skills-marketplace --scope project
+```
 
 ## Releases
 

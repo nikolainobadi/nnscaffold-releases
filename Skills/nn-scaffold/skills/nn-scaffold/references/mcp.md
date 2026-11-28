@@ -1,0 +1,104 @@
+# mcp commands
+
+Commands for a Swift MCP server built on MCPServerKit. A server is a package whose `Package.swift` mentions `MCPServerKit` and has an executable target.
+
+Contents: init · add-feature · add-capability
+
+## init
+
+```
+nnscaffold mcp init <Name> [--header] [--preview]
+```
+
+Run it from the folder that should hold `<Name>/`. With one `.xcodeproj` there, the package is also added to the project, without linking it to a target. With none, the server stands alone.
+
+**Creates:**
+- `<Name>/Package.swift`, depending on MCPServerKit and treating warnings as errors in every target
+- `<Name>/Sources/<Name>/Main/<Name>.swift`, holding `@main` and an empty `static func makeFeatures() -> [FeatureModule]`. Keep that signature as generated, because `add-feature` finds it by it
+- a test target with a shared `extractText` helper
+
+**Installs:** the MCPServerKit API skill, the MCP architecture skill, and the unit testing skill with `claude plugin install`, in the folder holding the `.xcodeproj`, or in `<Name>/` for a standalone server.
+
+**Prints:** the command to add the first feature.
+
+| Question | Pass |
+| --- | --- |
+| Server name | the first argument: a capital letter, then letters and digits (`TodoServer`) |
+
+Stops when:
+- the folder has several `.xcodeproj`s
+- the project is open in Xcode, or it can't tell
+- the project has no project file
+- the name is invalid
+- a folder or registered package already has the name, in any case
+
+## add-feature
+
+```
+nnscaffold mcp add-feature <Feature> [--server <folder>] [--header] [--preview]
+```
+
+Run it from the server's package folder, or the folder directly above it.
+
+**Creates**, under `Sources/<Server>/Features/<Feature>/`:
+- `Feature/<Feature>Feature.swift`, with `module(using backend:)` and an empty `capabilities` list
+- `Shared/<Feature>Backend.swift`
+- `Shared/<Feature>ToolError.swift`
+
+**Edits:** adds `<Feature>Feature.module(using: <Feature>Backend())` to the `return [` list in `makeFeatures()`.
+
+**Prints:** the command to add the first capability.
+
+| Question | Pass |
+| --- | --- |
+| Which server | `--server <folder>`, or `--server .` for the current folder. Needed only when there are several |
+| Feature name | the first argument: a capital letter, then letters and digits (`Recipes`) |
+
+Stops when:
+- no server is found in the current folder or directly below it
+- `--server` matches none of the servers found
+- the name is invalid, or the server already has it (in any case)
+- the main file has no `static func makeFeatures() -> [FeatureModule] {`, which is usual for servers not made by `mcp init`
+- that function has no `return [` (for example, it ends in `return features`)
+
+## add-capability
+
+```
+nnscaffold mcp add-capability <Noun> --feature <Feature> --kind read|write \
+  --tool <tool_name> [--tool <tool_name>]... [--server <folder>] [--header] [--preview]
+```
+
+Run it from the same places as `add-feature`. The noun and kind name the capability: `Recipe` with `write` gives `RecipeWrite/`, `RecipeWriteToolHandler`, and `RecipeWriter`.
+
+**Creates**, under `Sources/<Server>/Features/<Feature>/Capabilities/<Noun><Kind>/`:
+- `<Noun><Kind>ToolDescriptor.swift`, with one case per tool
+- `<Noun><Kind>ToolHandler.swift`, with one method per tool and the handler's protocol
+- `<Backend>+<Noun><Reader|Writer>.swift`, the backend's conformance with one stub per tool
+
+**Also creates:** `Tests/<Server>Tests/Features/<Feature>/<Noun><Kind>ToolHandlerTests.swift`, with a `makeSUT`, a mock conformer, and no test cases.
+
+**Edits:** adds `.init(handler: <Noun><Kind>ToolHandler(<reader|writer>: backend))` to the `capabilities: [` list in the feature's `module(using backend:)`.
+
+**Placeholders:**
+- each tool's description reads `nnscaffold: describe <tool>`
+- its schema starts empty
+- its backend method calls `fatalError("nnscaffold: implement <Backend>.<method>")`
+
+**Annotations:** read tools are marked read-only and idempotent. Write tools are marked destructive and not idempotent, and the report says to review each one.
+
+**Prints:** the search that lists the placeholders.
+
+| Question | Pass |
+| --- | --- |
+| Which server | `--server <folder>` |
+| Feature | `--feature <Feature>`, matched exactly |
+| Kind | `--kind read` or `--kind write` |
+| Noun | the first argument: a capital letter, then letters and digits |
+| Tool names | `--tool <tool_name>` once per tool, lowercase snake_case |
+
+Stops when:
+- no server is found, `--server` matches none, or the server has no features
+- the feature doesn't exist, or its Feature file has no `module(using backend: <Type>)` or no `capabilities: [` inside it
+- the noun is invalid
+- the capability folder `<Noun><Kind>` already exists, in any case
+- no tool names are given, or one isn't snake_case, is repeated, or is already used in the server
