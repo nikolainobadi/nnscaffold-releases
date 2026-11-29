@@ -14,7 +14,11 @@ Commands marked [check] run the architecture check from `SKILL.md` and accept `-
 nnscaffold cli init <tool> --abstract "<description>" [--header] [--preview]
 ```
 
-Creates `<App>Core/` (file and shell Kits, each with a Testing library) and `<tool>/` (the root command, its dependency factory, and the test setup, including the flow-file and architecture-rules tests). It adds both packages to the Xcode project without linking them to the app target, and writes `<tool>/.nn-cli-architecture` with the nnscaffold version. Both `Package.swift` files treat warnings as errors in every target. It then installs the tool's Claude Code plugins, lists them in the report, and prints the command to add the first command.
+Creates `<App>Core/` (file and shell Kits, each with a Testing library) and `<tool>/` (the root command, its dependency factory, and the test setup, including the flow-file and architecture-rules tests). It adds both packages to the Xcode project without linking them to the app target, and writes `<tool>/.nn-cli-architecture` with the nnscaffold version. Both `Package.swift` files treat warnings as errors in every target.
+
+A tool named after the app, ignoring case (`nelix` for a `Nelix` project), goes in `<App>CLI/` instead of `<tool>/`: the package and its targets are `<App>CLI` and `<App>CLITests`, and its `Package.swift` declares `.executable(name: "<tool>", targets: ["<App>CLI"])`, so the built command is still `<tool>`. The other `cli` commands find it the same way, and `--parent <tool>` still names its root command.
+
+It then installs the tool's Claude Code plugins, lists them in the report, and prints the command to add the first command.
 
 | Question | Pass |
 | --- | --- |
@@ -27,6 +31,7 @@ Stops when:
 - the project has no project file (open it in Xcode once)
 - `<App>Core` already exists
 - the name is invalid or taken
+- the tool is named after the app and `<App>CLI` already exists
 - the description is empty
 
 ## add-command [check]

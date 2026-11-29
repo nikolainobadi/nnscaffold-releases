@@ -8,6 +8,12 @@ Deterministic code generation for swift projects
 brew install nikolainobadi/nn/nnscaffold
 ```
 
+## CLI tool naming
+
+`nnscaffold cli init` accepts a tool named after its app, ignoring case. For example, a tool named `nelix` beside a `Nelix` Xcode project goes in `NelixCLI/`, with `NelixCLI` and `NelixCLITests` targets, while its executable product remains `nelix`. The `<App>CLI` folder or package name must be available. Tools with other names keep their existing layout.
+
+Root-parent selection displays the executable product's name when one is declared, falling back to the target name otherwise. `--parent` accepts either name for the root command. Existing tools require no architecture catch-up for this naming change.
+
 ## Generated CLI tests
 
 `nnscaffold cli add-command`, `nnscaffold cli add-prompter`, and `nnscaffold cli add-use-case` use testing modules in generated tests when matching modules are dependencies of the tool's test target. Imports without a matching testing dependency stay unchanged.

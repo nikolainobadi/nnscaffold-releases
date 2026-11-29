@@ -1,6 +1,6 @@
 {
   "name": "nn-scaffold",
   "description": "Reference for running the nnscaffold CLI: every command's arguments and flags, the --spec JSON formats, which folder to run each command from, and what each command writes and prints.",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "author": { "name": "Nikolai Nobadi" }
 }
