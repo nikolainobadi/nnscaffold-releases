@@ -30,6 +30,8 @@ nnscaffold cli add-architecture-tests
 
 This replaces the tool's generated architecture checks regardless of its architecture marker, without asking for confirmation, including when no terminal is available. This command no longer accepts `--ignore-architecture`; remove that flag from scripts and invocations. Use `--preview` to review the planned changes first. Generated checks require NnArgumentParser 3.0.0 or later and flag commands conforming to `NnFormattedWorkflowCommand` or `NnCustomResultsWorkflowCommand`, as well as commands that implement their own `handleResults`. Replace flagged production imports with their testing modules and add any missing testing modules to the test target's dependencies.
 
+For commands whose results determine success or failure, `nn-cli-architecture` allows the results formatter to also conform to `NnExitCodeResultsFormatter` and implement `exitCode(for:)`. The provided `handleResults` writes the report before exiting with that code. Raise your tool's NnArgumentParser requirement to 3.1.0 or later before adopting this protocol; adoption is optional and existing tools require no catch-up. Commands with their own `handleResults` and an architecture exception solely to choose an exit code can remove both when adopting it.
+
 When adding or reshaping commands with `nn-cli-architecture`, include a test plan covering the affected behavior, including flag and use-case changes. Write and run the planned tests as part of completing the work.
 
 ## macOS app setup
