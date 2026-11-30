@@ -16,6 +16,10 @@ Root-parent selection displays the executable product's name when one is declare
 
 ## Generated CLI tests
 
+`nnscaffold cli add-command --spec` generates `Input`, `Findings`, and facts test helpers with defaults derived from empty values or `testValues`. Fields without either remain required. Generated workflow and inspection tests use these helper defaults.
+
+Flow files list only use cases, shared inspectors, and shared rules or helpers in their Code sections, or "Standard stages only." Leave out the command's own stage types and avoid repeating values owned by code. To catch up an existing tool, shorten its flow files, then delete `Tests/<tool>Tests/Main/FlowFilesTests.swift` and regenerate it with `nnscaffold cli add-flow-tests` from the repository root. The generated checks reject a command's own stage types in its Code section.
+
 `nnscaffold cli add-command`, `nnscaffold cli add-prompter`, and `nnscaffold cli add-use-case` use testing modules in generated tests when matching modules are dependencies of the tool's test target. Imports without a matching testing dependency stay unchanged.
 
 New tools include an architecture check for tests importing production modules that have testing equivalents. Generated checks also cover command formatting, immediate picker confirmations, `UseCase` suffixes, dependency minimums, and warnings-as-errors settings. They prohibit `mutating func` and `inout` parameters or closures in both the tool and Core package sources. Use the `nn-cli-architecture` catch-up workflow for existing tools: make domain rules return new values, and replace shared-state `(inout State) throws -> Outcome` update closures with `(State) throws -> (state: State, outcome: Outcome)`, writing the returned state inside the atomic update. Regenerate existing checks with `nnscaffold cli add-architecture-tests`.
@@ -38,7 +42,9 @@ This replaces the tool's generated architecture checks regardless of its archite
 
 For commands whose results determine success or failure, `nn-cli-architecture` allows the results formatter to also conform to `NnExitCodeResultsFormatter` and implement `exitCode(for:)`. The provided `handleResults` writes the report before exiting with that code. Raise your tool's NnArgumentParser requirement to 3.1.0 or later before adopting this protocol; adoption is optional and existing tools require no catch-up. Commands with their own `handleResults` and an architecture exception solely to choose an exit code can remove both when adopting it.
 
-When adding or reshaping commands with `nn-cli-architecture`, include a test plan covering the affected behavior, including flag and use-case changes. Write and run the planned tests as part of completing the work.
+When adding or reshaping commands with `nn-cli-architecture`, include a test plan covering the affected behavior, including flag and use-case changes. Write and run the planned tests as part of completing the work. Give each command or feature its own implementation phase with its tests; identify any tests that must wait for a named later phase. When ShellBoss tools are available, plans are saved with one todo per phase. Architecture catch-up reports use concise **Address** and **Optional** lists and plan required fixes in ShellBoss when its tools are available.
+
+When editing Swift files under the architecture guidance, sort imports by module-name length, alphabetically on ties, with `@testable` imports last. Adopt named factories for repeated value construction, shared ownership of sibling commands' checks and errors, grouped values, and defaulted test helpers as affected code is edited.
 
 ## macOS app setup
 
@@ -67,6 +73,8 @@ nnscaffold app testing --preview
 Remove `--preview` to apply the changes and install the skills: `app ui` installs `nn-swift-ui-kit`; `app testing` installs `nn-test-kit` and `nn-testing`, plus `nn-ui-testing` when the app supports iOS.
 
 ## Skills
+
+`cli init` and `mcp init` create or append a project-specific section in `CLAUDE.md`, directing agents to load the architecture skill before design, planning, or coding, and `nn-scaffold` before running nnscaffold. The file lives beside the Xcode project, or inside a standalone MCP server package. An existing section with the same heading is preserved. Adding this guidance to an existing tool is optional.
 
 Skill installation requires the `claude` command. Register the public marketplace before installing skills:
 

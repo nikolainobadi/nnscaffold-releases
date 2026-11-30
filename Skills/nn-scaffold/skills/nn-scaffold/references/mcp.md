@@ -16,8 +16,9 @@ Run it from the folder that should hold `<Name>/`. With one `.xcodeproj` there, 
 - `<Name>/Package.swift`, depending on MCPServerKit and treating warnings as errors in every target
 - `<Name>/Sources/<Name>/Main/<Name>.swift`, holding `@main` and an empty `static func makeFeatures() -> [FeatureModule]`. Keep that signature as generated, because `add-feature` finds it by it
 - a test target with a shared `extractText` helper
+- a `## <Name> MCP server` section in `CLAUDE.md`, which tells an agent to load the `nn-mcp-architecture` skill before discussing, planning, or writing a feature or tool, and `nn-scaffold` before running `nnscaffold`. The file is the one beside the `.xcodeproj`, or `<Name>/CLAUDE.md` for a standalone server. It's created when there's none, gets the section appended after a blank line when there is one, and is left alone when it already has that heading. An appended file is reported as edited.
 
-**Installs:** the MCPServerKit API skill, the MCP architecture skill, and the unit testing skill with `claude plugin install`, in the folder holding the `.xcodeproj`, or in `<Name>/` for a standalone server.
+**Installs:** the MCPServerKit API skill, the nnscaffold skill, the MCP architecture skill, and the unit testing skill with `claude plugin install`, in the folder holding the `.xcodeproj`, or in `<Name>/` for a standalone server.
 
 **Prints:** the command to add the first feature.
 

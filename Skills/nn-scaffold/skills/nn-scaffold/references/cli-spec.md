@@ -91,7 +91,7 @@ An illustrative `tag-release` command that tags the current commit with a versio
 ## Types and imports
 
 - **Types:** write them as in Swift. An optional property's `?` is part of its type, and a flag's Input field is `Bool`.
-- **Test values:** every Input field and fact needs a value for the generated tests. Optional types, `String`, `Bool`, `Int`, `Date`, and arrays get an empty one. Any other type needs an entry in `testValues`.
+- **Test values:** every Input field and fact needs a value for the generated tests. Optional types, `String`, `Bool`, `Int`, `Date`, and arrays get an empty one. Any other type needs an entry in `testValues`. The value is the field's default in its test factory helper, and a finding with an empty value gets one too.
 - **`testValues`** maps an Input field or fact name to the Swift expression the tests use, such as `{ "tool": "makeToolFacts()", "scaffold": "makeScaffoldInput(previewRequested: false)" }`. The expression is written as given, so a factory it calls must exist in `Tests/<tool>Tests/Shared/`. A key that names no Input field or fact stops the run.
 - **`imports`** names the modules the field types come from, including the module of a factory type a dependency uses (the tool's file kit for `FileSystem`). Which files import what:
   - A file imports `Foundation` when its own fields use `Date`, `URL`, `UUID`, or `Data`, and the command file does when a dependency's `from` builds one (`Date()`).
@@ -121,7 +121,7 @@ An illustrative `tag-release` command that tags the current commit with a versio
 
 ## Inspector, facts, findings
 
-- **`facts`** fill the inspector's `Facts` and the facts test factory, which takes every fact. They get `public` fields and a `public init` when the inspector lives in a Kit. With `--inspector`, which generates no inspector, they're ignored.
+- **`facts`** fill the inspector's `Facts` and the facts test factory, which takes every fact with its test value as the default. They get `public` fields and a `public init` when the inspector lives in a Kit. With `--inspector`, which generates no inspector, they're ignored.
 - **`inspector.dependencies`** take the same `{ name, type, from }` shape as a use case's dependencies. Each one becomes:
   - a stored property and `init` parameter
   - a construction in `makeWorkflow()` from its `from` expression

@@ -16,6 +16,8 @@ nnscaffold cli init <tool> --abstract "<description>" [--header] [--preview]
 
 Creates `<App>Core/` (file and shell Kits, each with a Testing library) and `<tool>/` (the root command, its dependency factory, and the test setup, including the flow-file and architecture-rules tests). It adds both packages to the Xcode project without linking them to the app target, and writes `<tool>/.nn-cli-architecture` with the nnscaffold version. Both `Package.swift` files treat warnings as errors in every target.
 
+It also gives the `CLAUDE.md` beside the `.xcodeproj` a `## <tool> command-line tool` section, which tells an agent to load the `nn-cli-architecture` skill before discussing, planning, or writing a command, and `nn-scaffold` before running `nnscaffold`. It creates the file when there's none, appends the section after a blank line when there is one, and leaves the file alone when it already has that heading. An appended file is reported as edited.
+
 A tool named after the app, ignoring case (`nelix` for a `Nelix` project), goes in `<App>CLI/` instead of `<tool>/`: the package and its targets are `<App>CLI` and `<App>CLITests`, and its `Package.swift` declares `.executable(name: "<tool>", targets: ["<App>CLI"])`, so the built command is still `<tool>`. The other `cli` commands find it the same way, and `--parent <tool>` still names its root command.
 
 It then installs the tool's Claude Code plugins, lists them in the report, and prints the command to add the first command.
@@ -252,7 +254,7 @@ The spec is checked before the feature question.
 nnscaffold cli add-flow-tests [--header] [--preview] [--ignore-architecture]
 ```
 
-Adds `Tests/<tool>Tests/Main/FlowFilesTests.swift` to a tool created before `cli init` wrote it. The test fails for every leaf command without a `Flows/<command path>.md` file, and for every flow file without a command, so the tool's `swift test` fails until each command has one. It never writes flow files.
+Adds `Tests/<tool>Tests/Main/FlowFilesTests.swift` to a tool created before `cli init` wrote it. The test fails for every leaf command without a `Flows/<command path>.md` file, and for every flow file without a command, and for every flow file whose Code line names the command's own stage types (`<Feature>Inspector`, `<Feature>Performer`, and the rest), so the tool's `swift test` fails until each command has one. It never writes flow files.
 
 Stops when:
 - there's no tool package below the current folder, or several
