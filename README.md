@@ -18,7 +18,7 @@ Root-parent selection displays the executable product's name when one is declare
 
 `nnscaffold cli add-command --spec` generates `Input`, `Findings`, and facts test helpers with defaults derived from empty values or `testValues`. Fields without either remain required. Generated workflow and inspection tests use these helper defaults.
 
-Flow files list only use cases, shared inspectors, and shared rules or helpers in their Code sections, or "Standard stages only." Leave out the command's own stage types and avoid repeating values owned by code. To catch up an existing tool, shorten its flow files, then delete `Tests/<tool>Tests/Main/FlowFilesTests.swift` and regenerate it with `nnscaffold cli add-flow-tests` from the repository root. The generated checks reject a command's own stage types in its Code section.
+Flow files list only the performer's use cases and a shared inspector in their Code sections, or "Standard stages only." Leave out the command's own stage types and avoid repeating values owned by code. To catch up an existing tool, remove shared validators, detectors, builders, resolvers, and other helpers from these sections; use "Standard stages only." when no use case or shared inspector remains. Then delete `Tests/<tool>Tests/Main/FlowFilesTests.swift` and regenerate it with `nnscaffold cli add-flow-tests` from the repository root. The generated checks reject a command's own stage types in its Code section; their failure message now names only use cases and shared inspectors.
 
 `nnscaffold cli add-command`, `nnscaffold cli add-prompter`, and `nnscaffold cli add-use-case` use testing modules in generated tests when matching modules are dependencies of the tool's test target. Imports without a matching testing dependency stay unchanged.
 
