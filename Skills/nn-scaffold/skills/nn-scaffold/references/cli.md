@@ -248,19 +248,18 @@ Stops when:
 
 The spec is checked before the feature question.
 
-## add-flow-tests [check]
+## add-flow-tests
 
 ```
-nnscaffold cli add-flow-tests [--header] [--preview] [--ignore-architecture]
+nnscaffold cli add-flow-tests [--header] [--preview]
 ```
 
-Adds `Tests/<tool>Tests/Main/FlowFilesTests.swift` to a tool created before `cli init` wrote it. The test fails for every leaf command without a `Flows/<command path>.md` file, and for every flow file without a command, and for every flow file whose Code line names the command's own stage types (`<Feature>Inspector`, `<Feature>Performer`, and the rest), so the tool's `swift test` fails until each command has one. It never writes flow files.
+Adds `Tests/<tool>Tests/Main/FlowFilesTests.swift` to a tool created before `cli init` wrote it. The test fails for every leaf command without a `Flows/<command path>.md` file, and for every flow file without a command, and for every flow file whose Code line names the command's own stage types (`<Feature>Inspector`, `<Feature>Performer`, and the rest), so the tool's `swift test` fails until each command has one. It never writes flow files. It runs whatever the marker says, and has no architecture check.
 
 Stops when:
 - there's no tool package below the current folder, or several
 - the tool has no `Tests/<tool>Tests/`
 - the test already exists, or another file has its name
-- the architecture check fails
 
 ## add-architecture-tests
 

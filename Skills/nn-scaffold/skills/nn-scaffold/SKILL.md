@@ -28,7 +28,7 @@ Pass `--header` when the project's existing Swift files start with a header comm
 
 ## The architecture check
 
-`cli add-command`, `add-group`, `add-prompter`, `add-helper`, `add-use-case`, and `add-flow-tests` first read the tool's `<tool>/.nn-cli-architecture` marker. When the marker is missing, isn't a version, is newer than nnscaffold, or isn't newer than the last version that needs a catch-up, they ask whether to continue. Without a terminal, they stop and name `--ignore-architecture`. `cli status` prints the same comparison. Pass `--ignore-architecture` only when the user says to continue without catching up. `--preview` skips the check.
+`cli add-command`, `add-group`, `add-prompter`, `add-helper`, and `add-use-case` first read the tool's `<tool>/.nn-cli-architecture` marker. When the marker is missing, isn't a version, is newer than nnscaffold, or isn't newer than the last version that needs a catch-up, they ask whether to continue. Without a terminal, they stop and name `--ignore-architecture`. `cli status` prints the same comparison. Pass `--ignore-architecture` only when the user says to continue without catching up. `--preview` skips the check.
 
 ## After a command runs
 
