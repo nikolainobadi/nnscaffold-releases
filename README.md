@@ -4,6 +4,8 @@ Deterministic code generation for swift projects
 
 ## Install
 
+Requires macOS 27 or later.
+
 ```sh
 brew install nikolainobadi/nn/nnscaffold
 ```
@@ -23,6 +25,10 @@ Flow files list only the performer's use cases and a shared inspector in their C
 `nnscaffold cli add-command`, `nnscaffold cli add-prompter`, and `nnscaffold cli add-use-case` use testing modules in generated tests when matching modules are dependencies of the tool's test target. Imports without a matching testing dependency stay unchanged.
 
 New tools include an architecture check for tests importing production modules that have testing equivalents. Generated checks also cover command formatting, immediate picker confirmations, `UseCase` suffixes, dependency minimums, and warnings-as-errors settings. They prohibit `mutating func` and `inout` parameters or closures in both the tool and Core package sources. Use the `nn-cli-architecture` catch-up workflow for existing tools: make domain rules return new values, and replace shared-state `(inout State) throws -> Outcome` update closures with `(State) throws -> (state: State, outcome: Outcome)`, writing the returned state inside the atomic update. Regenerate existing checks with `nnscaffold cli add-architecture-tests`.
+
+`cli init`, `mcp init`, and `package init` generate packages targeting macOS 27 or later. `cli init` requires NnFileKit 0.11.0 or later in the generated Core package. Raise existing NnFileKit requirements in tool and Core manifests to at least 0.11.0, then regenerate architecture checks with `nnscaffold cli add-architecture-tests`; the generated checks report requirements below this minimum.
+
+For stores whose updates await while holding a lock, the `nn-cli-architecture` catch-up workflow requires both `update(_:)` and its change closure to be `async throws`, using `FileSystem.withExclusiveLockAsync(at:_:)`. Replace synchronous lock calls in async updates, including calls bridged through `Task { }`. Synchronous updates continue to use `FileSystem.withExclusiveLock(at:_:)`.
 
 Before extending an existing tool, run `nnscaffold cli status` from the repository root to compare its `.nn-cli-architecture` marker with nnscaffold's version without changing files. Use the `nn-cli-architecture` catch-up workflow to bring an older tool up to date. Generated commands use `NnWorkflowCommand` and `NnStatelessResultsFormatter`; `cli init` requires NnArgumentParser 3.0.0 or later. Before adding generated commands to an existing tool, rename its commands' conformance from `NnFormattedWorkflowCommand` to `NnWorkflowCommand` and raise its NnArgumentParser requirement to 3.0.0 together.
 
