@@ -56,6 +56,8 @@ For commands whose results determine success or failure, `nn-cli-architecture` a
 
 When adding or reshaping commands with `nn-cli-architecture`, include a test plan covering the affected behavior, including flag and use-case changes. Write and run the planned tests as part of completing the work. Give each command or feature its own implementation phase with its tests; identify any tests that must wait for a named later phase. When ShellBoss tools are available, plans are saved with one todo per phase. Architecture catch-up reports use a concise **Address** list covering affected code from every pending entry and include those fixes in plans saved in ShellBoss when its tools are available. An entry's **Requires catch-up** flag controls only whether nnscaffold's `cli` commands stop; it does not limit the catch-up report or plan.
 
+Once you resolve all **Address** items and your tool's tests pass, the `nn-cli-architecture` catch-up workflow records the skill's version in `.nn-cli-architecture` without asking for confirmation. This also applies when you finish a saved plan in a later session.
+
 When editing Swift files under the architecture guidance, sort imports by module-name length, alphabetically on ties, with `@testable` imports last. Adopt named factories for repeated value construction, shared ownership of sibling commands' checks and errors, grouped values, and defaulted test helpers as affected code is edited.
 
 ## macOS app setup
