@@ -26,7 +26,11 @@ Flow files list only the performer's use cases and a shared inspector in their C
 
 New tools include an architecture check for tests importing production modules that have testing equivalents. Generated checks also cover command formatting, immediate picker confirmations, `UseCase` suffixes, dependency minimums, and warnings-as-errors settings. They prohibit `mutating func` and `inout` parameters or closures in both the tool and Core package sources. Use the `nn-cli-architecture` catch-up workflow for existing tools: make domain rules return new values, and replace shared-state `(inout State) throws -> Outcome` update closures with `(State) throws -> (state: State, outcome: Outcome)`, writing the returned state inside the atomic update. Regenerate existing checks with `nnscaffold cli add-architecture-tests`.
 
-`cli init`, `mcp init`, and `package init` generate packages targeting macOS 27 or later. `cli init` requires NnFileKit 0.11.0 or later in the generated Core package. Raise existing NnFileKit requirements in tool and Core manifests to at least 0.11.0, then regenerate architecture checks with `nnscaffold cli add-architecture-tests`; the generated checks report requirements below this minimum.
+`cli init`, `mcp init`, and `package init` generate packages targeting macOS 27 or later. For new CLI projects, `cli init` sets minimum versions of NnFileKit 0.12.0 and NnShellKit 2.5.2 in the Core package and SwiftPickerKit 0.16.0 in the tool package. For existing projects, raise each dependency's minimum wherever it appears in either `Package.swift`. Regenerate the checks with `nnscaffold cli add-architecture-tests` to flag lower requirements in both packages.
+
+The generated checks also flag `< /dev/null` in both packages' sources and tests. Remove it from shell commands and mock expectations. Keep any `2>/dev/null` redirects that suppress stderr. NnShellKit 2.5.2 supplies null stdin to `bash` and `run` by default. Use `runAndPrint` for commands that need terminal input.
+
+SwiftPickerKit 0.16.0 asks for confirmation when only one item is available. Empty lists skip the picker. If a selection is required, an empty list throws `PickerNoItemsError`.
 
 For stores whose updates await while holding a lock, the `nn-cli-architecture` catch-up workflow requires both `update(_:)` and its change closure to be `async throws`, using `FileSystem.withExclusiveLockAsync(at:_:)`. Replace synchronous lock calls in async updates, including calls bridged through `Task { }`. Synchronous updates continue to use `FileSystem.withExclusiveLock(at:_:)`.
 
