@@ -1,0 +1,13 @@
+{
+  "author" : {
+    "name" : "Nikolai Nobadi"
+  },
+  "description" : "Reference for running the nnscaffold CLI: every command's arguments and flags, the --spec JSON formats, which folder to run each command from, and what each command writes and prints.",
+  "interface" : {
+    "category" : "Productivity",
+    "displayName" : "nn-scaffold"
+  },
+  "name" : "nn-scaffold",
+  "skills" : "./skills/",
+  "version" : "0.24.0"
+}

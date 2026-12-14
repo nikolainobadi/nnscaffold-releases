@@ -90,26 +90,27 @@ Stops when:
 nnscaffold ios init --bundle-id <identifier> [--header] [--preview]
 ```
 
-Run it from the folder holding a new Xcode iOS project, before changing anything in it.
+Run it from the folder holding a new Xcode iOS project, before changing anything in it. Running it again does only what's left: each piece of the app folder below is checked on its own and only a missing one is created, edited, or moved, the app target settings are applied again (keeping a version and bundle identifier already set), an existing `<Name>UI/` or `<Name>Testing/` package is reused without editing its `Package.swift`, and links and test targets already in the project are skipped. With nothing left to do, it changes no files, installs the skills, and says the project is already set up.
 
 **Creates:**
-- `<Name>/Sources/App/Launcher/AppLauncher.swift` (the new `@main`, which starts a blank test app during unit tests) and `<Name>/Sources/App/Test/TestApp.swift`
+- `<Name>/Sources/App/Launcher/AppLauncher.swift` (the new `@main`, which starts a blank test app during unit tests) and `<Name>/Sources/App/Test/TestApp.swift`, when missing
 - `<Name>UI/`, a package whose library re-exports NnSwiftUIKit
 - `<Name>Testing/`, a package with three libraries that re-export NnTestKit: `<Name>Testing`, `<Name>UITesting`, and `<Name>TestVariables`
 - any missing unit and UI test targets, as `<Name>UnitTests` and `<Name>UITests`, each with a starter file
 
-**Moves:** the app file to `Sources/App/Production/`, `ContentView.swift` to `Sources/Features/`, and `Assets.xcassets` to `Resources/`, all inside `<Name>/`. The app file's `@main` is removed.
+**Moves:** the app file (the one file in `<Name>/` that declares a `struct <Type>: App`) to `Sources/App/Production/` from wherever it is, and `ContentView.swift` to `Sources/Features/` and `Assets.xcassets` to `Resources/` while they're directly in `<Name>/`. The app file's `@main` is removed. When the run also creates the launcher, the app type (`MyApp` in a new Xcode 27 project) is renamed to `<Name>App`; an existing launcher keeps the current name, and so does a `<Name>App` that isn't a valid Swift type name. A missing piece the run doesn't create, such as a deleted `ContentView.swift`, is skipped.
 
 **Links:**
 - `<Name>UI` and `<Name>TestVariables` to the app target
 - `<Name>Testing` to the unit test target
 - `<Name>UITesting` and `<Name>TestVariables` to the UI test target
 
-**App target settings:**
-- iPhone only, iOS 26 minimum
-- `<Name>` as the display name, version `0.1.0`
+**App target settings** (applied on every run):
+- iPhone only, iOS 26 minimum, also set on every test target hosted by the app
+- `<Name>` as the display name
+- version `0.1.0`, only while the version is Xcode's default `1.0`
 - Swift 6, warnings as errors, portrait only
-- the bundle identifier, when given
+- the bundle identifier, when given. It's asked for only while it's Xcode's placeholder: a bundle identifier already set is kept, and `--bundle-id` is ignored
 
 **Installs:** the NnSwiftUIKit and NnTestKit API skills, the unit testing skill, and the UI testing skill.
 
@@ -123,33 +124,35 @@ Run it from the folder holding a new Xcode iOS project, before changing anything
 
 Stops when:
 - the bundle identifier isn't two or more dot-separated parts of letters, digits, and hyphens
-- the project is already set up: `AppLauncher.swift` exists
-- the layout isn't the one Xcode created:
-  - `<Name>/`, `ContentView.swift`, or `Assets.xcassets` is missing
-  - `<Name>/` isn't a synchronized folder of the app target
-  - no Swift file directly in `<Name>/` has `@main struct`
-- `<Name>UI/` or `<Name>Testing/` already exists
+- the layout can't be read:
+  - `<Name>/` is missing, or isn't a synchronized folder of the app target
+  - `<Name>/` has no file that declares a `struct <Type>: App`, or has two or more
+  - a file to move would land on one that's already there
+- `<Name>UI/` or `<Name>Testing/` exists but isn't a package, or lacks a library the project links from it
 - the test targets can't be resolved:
   - the project has several unit test targets, or several UI test targets
   - a test target to create has a folder or name already in use
-- the app folder or `<Name>.xcodeproj` has uncommitted changes (untracked files count)
+- a top-level folder the run changes (`<Name>/` when a piece of the layout changes, `<Name>.xcodeproj` when the project is edited) has uncommitted changes (untracked files count)
 - one of the shared Xcode conditions below applies
 
 ## macos init
 
 ```
-nnscaffold macos init --bundle-id <identifier> [--header] [--preview]
+nnscaffold macos init --bundle-id <identifier> [--ui-tests] [--header] [--preview]
 ```
 
 The same as `ios init`, for a new Xcode project to set up as a macOS-only app. The differences:
 - **App target settings:**
   - macOS as the only platform, built with the macOS SDK
-  - macOS 26 minimum
+  - macOS 27 minimum, also set on every test target hosted by the app
   - the device family, Mac Catalyst, and orientation settings removed
-- **Test targets and packages:** new test targets build for macOS only, and the packages require macOS 26.
+  - the iOS-only scene manifest, indirect input events, launch screen, and status bar style settings Xcode's template scopes to the iOS SDKs removed
+  - the runpath set to `@executable_path/../Frameworks`, replacing the template's iOS value and its macOS override
+- **Test targets and packages:** new test targets build for macOS only, and the packages require macOS 27.
+- **UI tests are opt-in:** a missing UI test target is created only with `--ui-tests`. Without it, the Testing package has only `<Name>Testing`, the app target links no testing library, and no `<Name>UITests/` folder or name can stop the run. A UI test target already in the project is reused and linked either way, with `<Name>UITesting` and `<Name>TestVariables`.
 - **Installs:** the NnSwiftUIKit and NnTestKit API skills and the unit testing skill (no UI testing skill).
 
-The flags and stop conditions match `ios init`.
+`--bundle-id`, `--header`, and `--preview` work as in `ios init`, and so do the stop conditions, apart from the UI test target ones above.
 
 ## app ui
 
@@ -159,17 +162,19 @@ nnscaffold app ui [--header] [--preview]
 
 For an existing app project, run from the folder holding the `.xcodeproj`.
 
-**Creates:** `<Name>UI/`, a package whose `<Name>UI` library re-exports NnSwiftUIKit. Its platforms and minimums come from the app target (a `17.4` app gets an iOS 17 package).
+**Creates:** `<Name>UI/`, a package whose `<Name>UI` library re-exports NnSwiftUIKit. Its platforms and minimums come from the app target (a `17.4` app gets an iOS 17 package). An existing `<Name>UI/` whose `Package.swift` provides the `<Name>UI` library is reused and never edited.
 
-**Edits:** adds the package to the project and links `<Name>UI` to the app target. No app setting changes, and nothing in the app folder moves.
+**Edits:** adds the package to the project and links `<Name>UI` to the app target, skipping what the project already has. No app setting changes, and nothing in the app folder moves.
 
 **Installs:** the NnSwiftUIKit API skill.
+
+**Rerun:** running it again does only what's left. When the package is already in the project and linked, it changes no files, says the app is already set up, and installs the skill again.
 
 Stops when:
 - the project has no app target, or several
 - the app target doesn't build for iOS or macOS, or has no deployment target
-- `<Name>UI/` already exists
-- `<Name>.xcodeproj/project.xcproj` has uncommitted changes
+- `<Name>UI/` exists but has no `Package.swift`, or its `Package.swift` lacks the `<Name>UI` library
+- the run changes the project and `<Name>.xcodeproj/project.xcproj` has uncommitted changes
 - one of the shared Xcode conditions below applies
 
 ## app testing
@@ -181,7 +186,7 @@ nnscaffold app testing [--header] [--preview]
 For an existing app project, run from the folder holding the `.xcodeproj`.
 
 **Creates:**
-- `<Name>Testing/` with `<Name>Testing`, `<Name>UITesting`, and `<Name>TestVariables`, for the app's platforms
+- `<Name>Testing/` with `<Name>Testing`, `<Name>UITesting`, and `<Name>TestVariables`, for the app's platforms. An existing `<Name>Testing/` whose `Package.swift` provides every library the test targets link is reused and never edited
 - any missing unit or UI test target, with a starter file
 
 **Links:**
@@ -189,20 +194,22 @@ For an existing app project, run from the folder holding the `.xcodeproj`.
 - `<Name>Testing` to the unit test target
 - `<Name>UITesting` and `<Name>TestVariables` to the UI test target
 
-No app setting changes.
+No app setting changes, and links the project already has are skipped.
 
 **Installs:** the NnTestKit API skill and the unit testing skill, plus the UI testing skill when the app builds for iOS.
+
+**Rerun:** running it again does only what's left. When the package, test targets, and links are all in place, it changes no files, says the app is already set up, and installs the skills again.
 
 Stops when:
 - the app target can't be used:
   - the project has no app target, or several
   - it doesn't build for iOS or macOS, or has no deployment target
-- `<Name>Testing/` already exists
+- `<Name>Testing/` exists but has no `Package.swift`, or its `Package.swift` lacks a library the test targets link
 - the test targets can't be resolved:
   - the project has several unit test targets, or several UI test targets
   - a test target to create has a folder or name already in use
   - a test target is missing and the app builds for both iOS and macOS (add the target in Xcode, then run it again)
-- `<Name>.xcodeproj/project.xcproj` has uncommitted changes
+- the run changes something and a top-level folder it changes has uncommitted changes
 - one of the shared Xcode conditions below applies
 
 ## Shared stop conditions

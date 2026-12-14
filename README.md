@@ -62,22 +62,24 @@ When editing Swift files under the architecture guidance, sort imports by module
 
 ## macOS app setup
 
-`nnscaffold macos init` sets up a new Xcode project as a macOS app: it moves the app folder into the standard layout, adds an `AppLauncher` and blank `TestApp` for unit tests, creates UI and Testing packages and any missing unit and UI test targets, and links the packages to the appropriate targets. It also installs the `nn-swift-ui-kit`, `nn-test-kit`, and `nn-testing` skills when the `claude` command is available; see [Skills](#skills) for marketplace requirements.
+`nnscaffold macos init` sets up a new Xcode project as a macOS app: it moves the app folder into the standard layout, adds an `AppLauncher` and blank `TestApp` for unit tests, creates UI and Testing packages and a missing unit test target, and links the packages to the appropriate targets. Pass `--ui-tests` to create a missing UI test target. The command reuses an existing UI test target with either invocation. Without a UI test target, a new Testing package contains only `<Name>Testing`. It also installs the `nn-swift-ui-kit`, `nn-test-kit`, and `nn-testing` skills when the `claude` command is available; see [Skills](#skills) for marketplace requirements.
 
-Run it from the project folder with Xcode closed. The project must use Xcode's JSON project format and a synchronized app folder with the original app files. Commit or stash changes in the app folder and project first. The app and generated packages target macOS 26; the app uses Swift 6 and treats warnings as errors.
+Run it from the project folder with Xcode closed. The project must use Xcode's JSON project format and a synchronized app folder. Before applying setup, commit or stash changes, including untracked files, in the top-level folders the command will modify. The app, its hosted tests, and generated packages target macOS 27. The app uses Swift 6 and treats warnings as errors.
+
+Rerun `nnscaffold macos init` or `nnscaffold ios init` to finish a partially scaffolded project. Both reuse existing packages that expose the required libraries and add missing test targets, package registrations, and links.
 
 ```sh
 nnscaffold macos init --preview
 nnscaffold macos init --bundle-id com.example.MyApp
 ```
 
-`--preview` shows the planned changes without writing files or installing skills. Replace `com.example.MyApp` with your app's bundle identifier; omit `--bundle-id` to choose interactively.
+`--preview` shows the planned changes without writing files or installing skills. Replace `com.example.MyApp` with your app's bundle identifier. Both `macos init` and `ios init` use `--bundle-id` only when the identifier is missing or still set to Xcode's placeholder. In that case, omit the flag to choose interactively. To change a configured identifier, edit it in Xcode.
 
 ## Existing app setup
 
-`nnscaffold app ui` creates `<Name>UI/` and links its library to an existing iOS or macOS app. `nnscaffold app testing` creates `<Name>Testing/`, adds missing unit and UI test targets, and links the testing libraries to the appropriate targets. Both derive package platforms and deployment target major versions from the app target and preserve app settings and source folders.
+`nnscaffold app ui` creates `<Name>UI/` and links its library to an existing iOS or macOS app. `nnscaffold app testing` creates `<Name>Testing/`, adds missing unit and UI test targets, and links the testing libraries to the appropriate targets. Both derive package platforms and deployment target major versions from the app target and preserve app settings and source folders. Rerun either command to reuse an existing package that provides the required libraries and add missing package registrations or links.
 
-Run these commands from the folder containing your Xcode project, with Xcode closed. They require a JSON-format project with one app target and no uncommitted project-file changes. The package folder being created must not already exist. For an app supporting both iOS and macOS, add any missing test targets in Xcode before running `app testing`.
+Run these commands from the folder containing your Xcode project, with Xcode closed. They require a JSON-format project with one app target. Before applying changes, commit or stash changes, including untracked files, in the top-level folders the command will modify. For an app supporting both iOS and macOS, add any missing test targets in Xcode before running `app testing`.
 
 ```sh
 nnscaffold app ui --preview
@@ -98,7 +100,7 @@ claude plugin marketplace add nikolainobadi/nn-skills-marketplace
 
 This replaces `nn-swift-skills`. Update existing package plugin references to the kebab-case names: `nn-argument-parser`, `nn-file-kit`, `nn-shell-kit`, `swift-picker-kit`, `console-progress-kit`, `mcp-server-kit`, `nn-swift-ui-kit`, and `nn-test-kit`. The last replaces the former `NnTesting` API reference plugin.
 
-Register `nn-private-skills-marketplace` before using commands that install architecture, test-writing, or Firebase skills. `cli init` installs `nn-cli-architecture` and `mcp init` installs `nn-mcp-architecture` from this private marketplace; both also install `nn-scaffold` from `nn-skills-marketplace`. `cli init`, `mcp init`, and `macos init` install `nn-testing`; `ios init` also installs `nn-ui-testing`. The debug-only `ios firebase` command installs `nn-fire-kit` and `nn-login-ui`, including with `--skip-project-setup`; its preview lists the planned skills.
+Register `nn-private-skills-marketplace` before using commands that install architecture, test-writing, or Firebase skills. `cli init` installs `nn-cli-architecture` and `mcp init` installs `nn-mcp-architecture` from this private marketplace; both also install `nn-scaffold` from `nn-skills-marketplace`. `cli init`, `mcp init`, and `macos init` install `nn-testing`; `ios init` also installs `nn-ui-testing`. The debug-only `ios firebase` command installs `nn-fire-kit` and `nn-login-ui`, including with `--skip-project-setup`; its preview lists the planned skills. After a run with `--skip-project-setup`, rerun `nnscaffold ios firebase` without that flag to add the Firebase project and local configuration. The command reuses the Networking and LoginKit packages and login screen when the local login wiring is complete.
 
 For command arguments, flags, spec formats, working directories, and stopping conditions, install the `nn-scaffold` reference skill:
 
