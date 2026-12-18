@@ -102,6 +102,10 @@ This replaces `nn-swift-skills`. Update existing package plugin references to th
 
 Register `nn-private-skills-marketplace` before using commands that install architecture, test-writing, or Firebase skills. `cli init` installs `nn-cli-architecture` and `mcp init` installs `nn-mcp-architecture` from this private marketplace; both also install `nn-scaffold` from `nn-skills-marketplace`. `cli init`, `mcp init`, and `macos init` install `nn-testing`; `ios init` also installs `nn-ui-testing`. The debug-only `ios firebase` command installs `nn-fire-kit` and `nn-login-ui`, including with `--skip-project-setup`; its preview lists the planned skills. After a run with `--skip-project-setup`, rerun `nnscaffold ios firebase` without that flag to add the Firebase project and local configuration. The command reuses the Networking and LoginKit packages and login screen when the local login wiring is complete.
 
+The architecture skills save multi-phase implementation plans so each phase can start in a fresh session. The plan records the goal, scope, build and test commands, and shared decisions. Each phase records its status, dependencies, and what to read first.
+
+Open `.plans/next-phase.md` at the repository root to find the saved plan and its first phase. If ShellBoss is unavailable or saving through it fails, the plan itself is saved in the repository's Git-ignored `.plans/` directory.
+
 For command arguments, flags, spec formats, working directories, and stopping conditions, install the `nn-scaffold` reference skill:
 
 ```sh
