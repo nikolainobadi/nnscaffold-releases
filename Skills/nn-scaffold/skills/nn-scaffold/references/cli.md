@@ -25,7 +25,7 @@ A tool named after the app, ignoring case (`nelix` for a `Nelix` project), goes 
 - wires the updater into the root command, `DefaultContextFactory`, and `MockContextFactory`
 - adds the NnVersionKit dependency and installs its plugin
 
-The generated tool looks for a new version while a command runs and drops the lookup when the process exits, so a tool whose commands all finish first may never show the prompt.
+The generated tool looks for a new version while a command runs and drops the lookup when the process exits, so a tool whose commands all finish first may never show the prompt. The prompt appears for a new minor or major version, not for a patch release alone. To change that, edit the `policy:` in `makeToolUpdater` in `DefaultContextFactory.swift`.
 
 It then installs the tool's Claude Code plugins, lists them in the report, and prints the command to add the first command.
 

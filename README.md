@@ -10,7 +10,7 @@ Requires macOS 27 or later.
 brew install nikolainobadi/nn/nnscaffold
 ```
 
-A Homebrew-installed copy of nnscaffold can offer to upgrade after a successful interactive command. The notice appears at most once a day. With `--yes`, nnscaffold prints the Homebrew upgrade command for you to run manually.
+A Homebrew-installed copy of nnscaffold can offer to upgrade to a new minor or major version after a successful interactive command. The notice appears at most once a day. With `--yes`, nnscaffold prints the Homebrew upgrade command for you to run manually.
 
 ## CLI tool naming
 
@@ -20,7 +20,7 @@ Root-parent selection displays the executable product's name when one is declare
 
 ## Homebrew updates for CLI tools
 
-To add an update prompt when scaffolding a new tool, pass `--homebrew-tap <owner/name>` to `nnscaffold cli init`. For an existing tool, run `nnscaffold cli add-update-prompt --homebrew-tap <owner/name>` from its repository root. You can omit the flag from `add-update-prompt` to enter the tap interactively. Publish the tool to a public Homebrew tap with a formula named after its executable. If a customized file needs manual wiring, the command prints the lines to add.
+To add an update prompt when scaffolding a new tool, pass `--homebrew-tap <owner/name>` to `nnscaffold cli init`. For an existing tool, run `nnscaffold cli add-update-prompt --homebrew-tap <owner/name>` from its repository root. You can omit the flag from `add-update-prompt` to enter the tap interactively. Publish the tool to a public Homebrew tap with a formula named after its executable. If a customized file needs manual wiring, the command prints the lines to add. The generated prompt requires NnVersionKit 3.1.0 or later and offers updates to new minor and major versions by default. To change which releases it offers, edit the `policy:` argument in `makeToolUpdater` in the tool's `DefaultContextFactory.swift`.
 
 ## Generated CLI tests
 
