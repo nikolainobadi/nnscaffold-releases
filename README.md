@@ -10,11 +10,17 @@ Requires macOS 27 or later.
 brew install nikolainobadi/nn/nnscaffold
 ```
 
+A Homebrew-installed copy of nnscaffold can offer to upgrade after a successful interactive command. The notice appears at most once a day. With `--yes`, nnscaffold prints the Homebrew upgrade command for you to run manually.
+
 ## CLI tool naming
 
 `nnscaffold cli init` accepts a tool named after its app, ignoring case. For example, a tool named `nelix` beside a `Nelix` Xcode project goes in `NelixCLI/`, with `NelixCLI` and `NelixCLITests` targets, while its executable product remains `nelix`. The `<App>CLI` folder or package name must be available. Tools with other names keep their existing layout.
 
 Root-parent selection displays the executable product's name when one is declared, falling back to the target name otherwise. `--parent` accepts either name for the root command. Existing tools require no architecture catch-up for this naming change.
+
+## Homebrew updates for CLI tools
+
+To add an update prompt when scaffolding a new tool, pass `--homebrew-tap <owner/name>` to `nnscaffold cli init`. For an existing tool, run `nnscaffold cli add-update-prompt --homebrew-tap <owner/name>` from its repository root. You can omit the flag from `add-update-prompt` to enter the tap interactively. Publish the tool to a public Homebrew tap with a formula named after its executable. If a customized file needs manual wiring, the command prints the lines to add.
 
 ## Generated CLI tests
 
@@ -59,6 +65,10 @@ When adding or reshaping commands with `nn-cli-architecture`, include a test pla
 Once you resolve all **Address** items and your tool's tests pass, the `nn-cli-architecture` catch-up workflow records the skill's version in `.nn-cli-architecture` without asking for confirmation. This also applies when you finish a saved plan in a later session.
 
 When editing Swift files under the architecture guidance, sort imports by module-name length, alphabetically on ties, with `@testable` imports last. Adopt named factories for repeated value construction, shared ownership of sibling commands' checks and errors, grouped values, and defaulted test helpers as affected code is edited.
+
+## MCP server setup
+
+`nnscaffold mcp init` generates servers that require MCPServerKit 1.0.0 or later. `nnscaffold mcp add-capability` generates code for the 1.0 API and stops before editing if it detects an older requirement in `Package.swift`. For an existing server on MCPServerKit 0.x, follow the **Update a Server** workflow in the `nn-mcp-architecture` skill, then rerun the command. For a local or branch dependency, check that it supports the 1.0 API before generating a capability.
 
 ## macOS app setup
 

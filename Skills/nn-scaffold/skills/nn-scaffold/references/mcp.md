@@ -13,7 +13,7 @@ nnscaffold mcp init <Name> [--header] [--preview]
 Run it from the folder that should hold `<Name>/`. With one `.xcodeproj` there, the package is also added to the project, without linking it to a target. With none, the server stands alone.
 
 **Creates:**
-- `<Name>/Package.swift`, depending on MCPServerKit and treating warnings as errors in every target
+- `<Name>/Package.swift`, requiring MCPServerKit 1.0.0 or later and treating warnings as errors in every target
 - `<Name>/Sources/<Name>/Main/<Name>.swift`, holding `@main` and an empty `static func makeFeatures() -> [FeatureModule]`. Keep that signature as generated, because `add-feature` finds it by it
 - a test target with a shared `extractText` helper
 - a `## <Name> MCP server` section in `CLAUDE.md`, which tells an agent to load the `nn-mcp-architecture` skill before discussing, planning, or writing a feature or tool, and `nn-scaffold` before running `nnscaffold`. The file is the one beside the `.xcodeproj`, or `<Name>/CLAUDE.md` for a standalone server. It's created when there's none, gets the section appended after a blank line when there is one, and is left alone when it already has that heading. An appended file is reported as edited.
@@ -99,6 +99,7 @@ Run it from the same places as `add-feature`. The noun and kind name the capabil
 
 Stops when:
 - no server is found, `--server` matches none, or the server has no features
+- the server's `Package.swift` requires MCPServerKit below 1.0.0. A local path, branch, revision, or version range isn't checked
 - the feature doesn't exist, or its Feature file has no `module(using backend: <Type>)` or no `capabilities: [` inside it
 - the noun is invalid
 - the capability folder `<Noun><Kind>` already exists, in any case

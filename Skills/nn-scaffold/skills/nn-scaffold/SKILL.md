@@ -35,7 +35,7 @@ Pass `--header` when the project's existing Swift files start with a header comm
 - **Placeholders:** generated code holds stubs such as `fatalError("nnscaffold: implement …")` and descriptions such as `nnscaffold: describe <tool>`. The report prints a search that lists them, and the work isn't done while any remain.
 - **Tests to write:** commands that generate tests list the test files still to write under `Tests to write:`.
 - **Failures:** a command that stops changes nothing. Report its message, fix what it names, and run it again. Don't create or repair its files by hand to get past it.
-- **Skill installs:** `cli init`, `mcp init`, `ios init`, `macos init`, `app ui`, and `app testing` install Claude Code plugins with `claude plugin install`. A failed install doesn't fail the command, and the report gives the command to install it by hand.
+- **Skill installs:** `cli init`, `cli add-update-prompt`, `mcp init`, `ios init`, `macos init`, `app ui`, and `app testing` install Claude Code plugins with `claude plugin install`. A failed install doesn't fail the command, and the report gives the command to install it by hand.
 
 ## Commands
 
@@ -43,7 +43,7 @@ Read the reference for a command group completely before running any command in 
 
 | Group | Commands | Reference |
 | --- | --- | --- |
-| `cli`: Swift command-line tools | `init`, `add-command`, `add-kit`, `add-group`, `add-prompter`, `add-helper`, `add-use-case`, `add-flow-tests`, `add-architecture-tests`, `status` | [references/cli.md](references/cli.md) |
+| `cli`: Swift command-line tools | `init`, `add-command`, `add-kit`, `add-group`, `add-prompter`, `add-helper`, `add-use-case`, `add-flow-tests`, `add-architecture-tests`, `add-update-prompt`, `status` | [references/cli.md](references/cli.md) |
 | `--spec` files for `cli add-command` and `cli add-use-case` | | [references/cli-spec.md](references/cli-spec.md) |
 | `mcp`: Swift MCP servers | `init`, `add-feature`, `add-capability` | [references/mcp.md](references/mcp.md) |
 | Packages, test plans, and apps | `package init`, `package add-target`, `test-plan`, `ios init`, `macos init`, `app ui`, `app testing` | [references/apps-and-packages.md](references/apps-and-packages.md) |

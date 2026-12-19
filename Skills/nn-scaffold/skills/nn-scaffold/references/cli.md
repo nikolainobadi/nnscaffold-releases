@@ -2,7 +2,7 @@
 
 Commands for a Swift command-line tool built on NnArgumentParser. The tool lives in its own package (`<tool>/`) beside an app's Xcode project, with a shared `<App>Core` package holding its libraries. `<App>` is the Xcode project's name.
 
-Contents: init · add-command · add-kit · add-group · add-prompter · add-helper · add-use-case · add-flow-tests · add-architecture-tests · status · Names
+Contents: init · add-command · add-kit · add-group · add-prompter · add-helper · add-use-case · add-flow-tests · add-architecture-tests · add-update-prompt · status · Names
 
 Run every `cli` command from the repository root: the folder that holds the `.xcodeproj`, with the tool's package and `<App>Core` directly below it. They don't look for packages in the current folder itself.
 
@@ -11,7 +11,7 @@ Commands marked [check] run the architecture check from `SKILL.md` and accept `-
 ## init
 
 ```
-nnscaffold cli init <tool> --abstract "<description>" [--header] [--preview]
+nnscaffold cli init <tool> --abstract "<description>" [--homebrew-tap <owner/name>] [--header] [--preview]
 ```
 
 Creates `<App>Core/` (file and shell Kits, each with a Testing library) and `<tool>/` (the root command, its dependency factory, and the test setup, including the flow-file and architecture-rules tests). It adds both packages to the Xcode project without linking them to the app target, and writes `<tool>/.nn-cli-architecture` with the nnscaffold version. Both `Package.swift` files treat warnings as errors in every target.
@@ -19,6 +19,13 @@ Creates `<App>Core/` (file and shell Kits, each with a Testing library) and `<to
 It also gives the `CLAUDE.md` beside the `.xcodeproj` a `## <tool> command-line tool` section, which tells an agent to load the `nn-cli-architecture` skill before discussing, planning, or writing a command, and `nn-scaffold` before running `nnscaffold`. It creates the file when there's none, appends the section after a blank line when there is one, and leaves the file alone when it already has that heading. An appended file is reported as edited.
 
 A tool named after the app, ignoring case (`nelix` for a `Nelix` project), goes in `<App>CLI/` instead of `<tool>/`: the package and its targets are `<App>CLI` and `<App>CLITests`, and its `Package.swift` declares `.executable(name: "<tool>", targets: ["<App>CLI"])`, so the built command is still `<tool>`. The other `cli` commands find it the same way, and `--parent <tool>` still names its root command.
+
+`--homebrew-tap <owner/name>` adds a prompt that offers Homebrew updates after a command succeeds. Pass it when the tool is published to a public tap as a formula named after the tool; `owner/homebrew-tools` and `owner/tools` mean the same tap. It's optional and never asked for. With it, the command also:
+- writes `ToolUpdater.swift`, `UpdateChecker.swift`, `HomebrewFormula.swift`, `HomebrewToolUpdater.swift`, and `SkippingToolUpdater.swift` in the tool's `Main/`, and `MockToolUpdater.swift`, `HomebrewFormulaTests.swift`, and `HomebrewToolUpdaterTests.swift` in its tests
+- wires the updater into the root command, `DefaultContextFactory`, and `MockContextFactory`
+- adds the NnVersionKit dependency and installs its plugin
+
+The generated tool looks for a new version while a command runs and drops the lookup when the process exits, so a tool whose commands all finish first may never show the prompt.
 
 It then installs the tool's Claude Code plugins, lists them in the report, and prints the command to add the first command.
 
@@ -35,6 +42,7 @@ Stops when:
 - the name is invalid or taken
 - the tool is named after the app and `<App>CLI` already exists
 - the description is empty
+- `--homebrew-tap` isn't `owner/name`
 
 ## add-command [check]
 
@@ -274,6 +282,30 @@ Stops when:
 - the tool has no `Tests/<tool>Tests/`
 - another file is already named `ArchitectureRulesTests.swift`
 - the file changes between reading and writing
+
+## add-update-prompt [check]
+
+```
+nnscaffold cli add-update-prompt [--homebrew-tap <owner/name>] [--header] [--preview] [--ignore-architecture]
+```
+
+Adds the Homebrew update prompt to an existing tool: the same files, wiring, dependency, and plugin that **init** lists under `--homebrew-tap`. The formula is named after the tool's command (`nelix`, not `NelixCLI`).
+
+It edits `Package.swift`, the root command's file, `DefaultContextFactory.swift`, and `MockContextFactory.swift`. A file that is missing or doesn't have the shape `cli init` generates is left unchanged, and the report prints the lines to add to it. The other files are still written, so the tool doesn't build until those lines are added. Add them as printed.
+
+| Question | Pass |
+| --- | --- |
+| Homebrew tap | `--homebrew-tap <owner/name>` |
+
+Stops when:
+- there's no tool package below the current folder, or several
+- the tool has no `@main` root command, or several
+- the tool already declares `ToolUpdater`, so it has the prompt; to change the tap, edit `makeToolUpdater` in `DefaultContextFactory.swift`
+- the tool or the Core package declares another type the prompt needs (`ToolUpdateOutcome`, `UpdateChecker`, `HomebrewFormula`, `HomebrewToolUpdater`, or `SkippingToolUpdater`)
+- the tool has no `Tests/<tool>Tests/`, or another test file is named `HomebrewFormulaTests.swift` or `HomebrewToolUpdaterTests.swift`
+- `DefaultContextFactory.swift` is missing, or imports no module whose name ends in `ShellKit`
+- the tap isn't `owner/name`
+- the architecture check fails
 
 ## status
 
