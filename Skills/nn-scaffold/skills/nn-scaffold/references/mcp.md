@@ -7,10 +7,12 @@ Contents: init · add-feature · add-capability
 ## init
 
 ```
-nnscaffold mcp init <Name> [--header] [--preview]
+nnscaffold mcp init [<Name>] [--header] [--preview]
 ```
 
 Run it from the folder that should hold `<Name>/`. With one `.xcodeproj` there, the package is also added to the project, without linking it to a target. With none, the server stands alone.
+
+**Default name:** without `<Name>`, a server beside an `.xcodeproj` is named after it, with `MCPServer` added: `Todo.xcodeproj` gives `TodoMCPServer`. A name you pass is used as is. The command asks for the name when there's no project, or when the default is invalid (`my-app.xcodeproj`) or already taken.
 
 **Creates:**
 - `<Name>/Package.swift`, requiring MCPServerKit 1.0.0 or later and treating warnings as errors in every target
@@ -18,13 +20,15 @@ Run it from the folder that should hold `<Name>/`. With one `.xcodeproj` there, 
 - a test target with a shared `extractText` helper
 - a `## <Name> MCP server` section in `CLAUDE.md`, which tells an agent to load the `nn-mcp-architecture` skill before discussing, planning, or writing a feature or tool, and `nn-scaffold` before running `nnscaffold`. The file is the one beside the `.xcodeproj`, or `<Name>/CLAUDE.md` for a standalone server. It's created when there's none, gets the section appended after a blank line when there is one, and is left alone when it already has that heading. An appended file is reported as edited.
 
+**Test plan:** with an `.xcodeproj`, it creates `<App>/TestPlans/AllUnitTests.xctestplan`, or adds the unit test targets missing from it (existing packages', the new server's, and the Xcode project's own), and links it to the `<App>` scheme, so there's no need to run `nnscaffold test-plan` afterward. When it can't, such as when the scheme isn't shared, it still creates the server, leaves the test plan and scheme alone, and reports the problem and the fix. Make that fix, then run `nnscaffold test-plan`; don't run `mcp init` again. A standalone server gets no test plan, and the report doesn't mention one.
+
 **Installs:** the MCPServerKit API skill, the nnscaffold skill, the MCP architecture skill, and the unit testing skill with `claude plugin install`, in the folder holding the `.xcodeproj`, or in `<Name>/` for a standalone server.
 
-**Prints:** the command to add the first feature.
+**Prints:** the files created and edited, the tests added to the test plan when there's an `.xcodeproj`, the skills installed, and the command to add the first feature.
 
 | Question | Pass |
 | --- | --- |
-| Server name | the first argument: a capital letter, then letters and digits (`TodoServer`) |
+| Server name, when there's no default | the first argument: a capital letter, then letters and digits (`TodoServer`) |
 
 Stops when:
 - the folder has several `.xcodeproj`s

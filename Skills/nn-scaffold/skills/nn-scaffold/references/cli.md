@@ -18,6 +18,8 @@ Creates `<App>Core/` (file and shell Kits, each with a Testing library) and `<to
 
 It also gives the `CLAUDE.md` beside the `.xcodeproj` a `## <tool> command-line tool` section, which tells an agent to load the `nn-cli-architecture` skill before discussing, planning, or writing a command, and `nn-scaffold` before running `nnscaffold`. It creates the file when there's none, appends the section after a blank line when there is one, and leaves the file alone when it already has that heading. An appended file is reported as edited.
 
+It creates `<App>/TestPlans/AllUnitTests.xctestplan`, or adds the unit test targets missing from it (existing packages', the new tool's, and the Xcode project's own), and links it to the `<App>` scheme, so there's no need to run `nnscaffold test-plan` afterward. When it can't, such as when the scheme isn't shared, it still creates the packages, leaves the test plan and scheme alone, and reports the problem and the fix. Make that fix, then run `nnscaffold test-plan`; don't run `cli init` again.
+
 A tool named after the app, ignoring case (`nelix` for a `Nelix` project), goes in `<App>CLI/` instead of `<tool>/`: the package and its targets are `<App>CLI` and `<App>CLITests`, and its `Package.swift` declares `.executable(name: "<tool>", targets: ["<App>CLI"])`, so the built command is still `<tool>`. The other `cli` commands find it the same way, and `--parent <tool>` still names its root command.
 
 `--homebrew-tap <owner/name>` adds a prompt that offers Homebrew updates after a command succeeds. Pass it when the tool is published to a public tap as a formula named after the tool; `owner/homebrew-tools` and `owner/tools` mean the same tap. It's optional and never asked for. With it, the command also:
@@ -104,7 +106,7 @@ nnscaffold cli add-kit <Name> --testing-library|--no-testing-library \
   (--dependency <Kit> ... | --no-dependencies) [--header] [--preview]
 ```
 
-Adds `<App><Name>Kit`, its `<App><Name>KitTests` target, and with `--testing-library` an `<App><Name>Testing` library for test doubles to `<App>Core/Package.swift`, with a starter file for each. A trailing `Kit` in the name is dropped. When the folder has one `.xcodeproj`, it adds the test target to the `AllUnitTests` test plan (creating it if needed) and links the plan to the scheme. The new test target also depends on each dependency's Testing library, when it has one.
+Adds `<App><Name>Kit`, its `<App><Name>KitTests` target, and with `--testing-library` an `<App><Name>Testing` library for test doubles to `<App>Core/Package.swift`, with a starter file for each. A trailing `Kit` in the name is dropped. When the folder has one `.xcodeproj`, it adds the new test target, the project's unit test targets, and every package's test targets to the `AllUnitTests` test plan (creating it if needed) and links the plan to the scheme. The new test target also depends on each dependency's Testing library, when it has one.
 
 It doesn't link the Kit to the tool: add `<App><Name>Kit` to the tool target's dependencies in the tool's `Package.swift`. Never add Kit targets to the Core manifest by hand.
 

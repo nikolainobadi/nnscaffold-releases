@@ -41,7 +41,7 @@ Run it from the folder that holds the package, not from inside it.
 
 **Edits:**
 - adds both targets to `Package.swift`
-- when there's one `.xcodeproj`, adds the test targets of every package below the current folder to its test plan (creating it if needed) and links the plan to the scheme
+- when there's one `.xcodeproj`, adds the project's unit test targets and the test targets of every package below the current folder to its test plan (creating it if needed) and links the plan to the scheme
 
 **Prints:** for a library, a reminder to add it as a dependency where it's used.
 
@@ -70,7 +70,7 @@ nnscaffold test-plan [--preview]
 
 Run it from the folder holding the `.xcodeproj`.
 
-**Creates or updates:** `<project>/TestPlans/AllUnitTests.xctestplan`, so it lists the test targets of every package in the folders directly below. It only adds targets, never removes them. Test targets inside the Xcode project aren't added.
+**Creates or updates:** `<project>/TestPlans/AllUnitTests.xctestplan`, so it lists the Xcode project's unit test targets and the test targets of every package in the folders directly below. It only adds targets, never removes them. UI test targets aren't added.
 
 **Edits:** links the plan to the project's shared scheme, creating the scheme when there's none.
 
@@ -78,7 +78,8 @@ Run it from the folder holding the `.xcodeproj`.
 
 Stops when:
 - there's no `.xcodeproj`, or several
-- no package below has a test target
+- neither the project nor any package below has a unit test target
+- a newer-format project file can't be read (open the project in Xcode so it rewrites the file)
 - the plan can't be read (open it in Xcode so it rewrites the file)
 - the scheme has no Test action
 - the scheme isn't shared and the project uses the older format (check Shared in Xcode's Manage Schemes)
@@ -112,7 +113,7 @@ Run it from the folder holding a new Xcode iOS project, before changing anything
 - Swift 6, warnings as errors, portrait only
 - the bundle identifier, when given. It's asked for only while it's Xcode's placeholder: a bundle identifier already set is kept, and `--bundle-id` is ignored
 
-**Installs:** the NnSwiftUIKit and NnTestKit API skills, the unit testing skill, and the UI testing skill.
+**Installs:** the NnSwiftUIKit and NnTestKit API skills, the unit testing skill, the UI testing skill, and the `nn-ios-architecture` skill.
 
 | Question | Pass |
 | --- | --- |
@@ -149,8 +150,16 @@ The same as `ios init`, for a new Xcode project to set up as a macOS-only app. T
   - the iOS-only scene manifest, indirect input events, launch screen, and status bar style settings Xcode's template scopes to the iOS SDKs removed
   - the runpath set to `@executable_path/../Frameworks`, replacing the template's iOS value and its macOS override
 - **Test targets and packages:** new test targets build for macOS only, and the packages require macOS 27.
+- **Scenes:** while the app's body is exactly Xcode's starter body (`WindowGroup { ContentView() }`), creates `Scenes/Main/MainScene.swift` and `Scenes/Settings/SettingsScene.swift` in `<Name>/Sources/`, replaces the body with `MainScene()` and `SettingsScene()`, and moves `ContentView.swift` to `Scenes/Main/` instead of `Features/`. `MainScene` shows `ContentView`, and `SettingsScene` holds a `TabView` with one placeholder "General" tab.
+  - **Skipped:** any other body, such as one with a modifier, another view, or a second scene, is left alone and gets no scene files, and `ContentView.swift` moves to `Features/` as in `ios init`. That includes the body a first run leaves, so a rerun changes nothing.
+  - **Stops:** when the body is the starter one and either scene file already exists at its path.
+- **macOS package:** also creates `<Name>MacOS/`, a package for the app's macOS features, and links its library to the app target. It starts with an empty `<Name>MacOS` library that depends on `<Name>UI`, and an empty `<Name>MacOSTests` target that also depends on `<Name>Testing`.
+  - **On a rerun:** an existing package that still has the `<Name>MacOS` library is reused like the other two. One without it is left alone, along with its links, so you can replace the starter library with feature libraries. A `<Name>MacOS/` folder with no `Package.swift` stops the run.
+- **Test plan:** creates `<Name>/TestPlans/AllUnitTests.xctestplan`, or adds the unit test targets missing from it (existing packages', `<Name>MacOSTests`, and the Xcode project's own, including a new `<Name>UnitTests`), and links it to the `<Name>` scheme, so there's no need to run `nnscaffold test-plan` afterward. UI test targets are left out. `ios init` doesn't do this.
+  - **When it can't:** such as when the scheme has no Test action, it still sets up the app, leaves the test plan and scheme alone, and reports the problem and the fix. Make that fix, then run `nnscaffold test-plan`.
+  - **On a rerun:** a project set up before this existed gets only the test plan and the scheme link.
 - **UI tests are opt-in:** a missing UI test target is created only with `--ui-tests`. Without it, the Testing package has only `<Name>Testing`, the app target links no testing library, and no `<Name>UITests/` folder or name can stop the run. A UI test target already in the project is reused and linked either way, with `<Name>UITesting` and `<Name>TestVariables`.
-- **Installs:** the NnSwiftUIKit and NnTestKit API skills and the unit testing skill (no UI testing skill).
+- **Installs:** the NnSwiftUIKit and NnTestKit API skills, the unit testing skill, and the `nn-macos-architecture` skill in place of `nn-ios-architecture` (no UI testing skill).
 
 `--bundle-id`, `--header`, and `--preview` work as in `ios init`, and so do the stop conditions, apart from the UI test target ones above.
 

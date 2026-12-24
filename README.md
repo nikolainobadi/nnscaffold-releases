@@ -62,6 +62,8 @@ For commands whose results determine success or failure, `nn-cli-architecture` a
 
 When adding or reshaping commands with `nn-cli-architecture`, include a test plan covering the affected behavior, including flag and use-case changes. Write and run the planned tests as part of completing the work. Give each command or feature its own implementation phase with its tests; identify any tests that must wait for a named later phase. When ShellBoss tools are available, plans are saved with one todo per phase. Architecture catch-up reports use a concise **Address** list covering affected code from every pending entry and include those fixes in plans saved in ShellBoss when its tools are available. An entry's **Requires catch-up** flag controls only whether nnscaffold's `cli` commands stop; it does not limit the catch-up report or plan.
 
+For plans written with nn-agent-steps' `step-plan` or run with `step-phase`, follow **When the plan is carried out in steps** in the `nn-cli-architecture` add-command workflow. Commit the first tests before the generated command skeleton and its flow file, then implement one behavior per test-first cycle.
+
 Architecture reviews and catch-ups suggest removing exceptions the tool no longer needs. Catch-up checks exceptions even when no architecture changes are pending and requires you to resolve stale exceptions before it advances the version marker. A rule change can make an exception stale when it changes the specific rule the exception cites. When recording a new exception, cite the most specific place that states the rule and summarize it in a few words.
 
 Once you resolve all **Address** items and your tool's tests pass, the `nn-cli-architecture` catch-up workflow records the skill's version in `.nn-cli-architecture` without asking for confirmation. This also applies when you finish a saved plan in a later session.
@@ -74,9 +76,13 @@ When editing Swift files under the architecture guidance, sort imports by module
 
 `nnscaffold mcp init` generates servers that require MCPServerKit 1.0.0 or later. `nnscaffold mcp add-capability` generates code for the 1.0 API and stops before editing if it detects an older requirement in `Package.swift`. For an existing server on MCPServerKit 0.x, follow the **Update a Server** workflow in the `nn-mcp-architecture` skill, then rerun the command. For a local or branch dependency, check that it supports the 1.0 API before generating a capability.
 
+In an Xcode project, omitting the server name uses `<ProjectName>MCPServer` when that name is valid and available. Pass a different name as the first argument to override it.
+
 ## macOS app setup
 
-`nnscaffold macos init` sets up a new Xcode project as a macOS app: it moves the app folder into the standard layout, adds an `AppLauncher` and blank `TestApp` for unit tests, creates UI and Testing packages and a missing unit test target, and links the packages to the appropriate targets. Pass `--ui-tests` to create a missing UI test target. The command reuses an existing UI test target with either invocation. Without a UI test target, a new Testing package contains only `<Name>Testing`. It also installs the `nn-swift-ui-kit`, `nn-test-kit`, and `nn-testing` skills when the `claude` command is available; see [Skills](#skills) for marketplace requirements.
+`nnscaffold macos init` sets up a new Xcode project as a macOS app: it moves the app folder into the standard layout, adds an `AppLauncher` and blank `TestApp` for unit tests, creates UI, macOS, and Testing packages and a missing unit test target, and links the packages to the appropriate targets. Pass `--ui-tests` to create a missing UI test target. The command reuses an existing UI test target with either invocation. Without a UI test target, a new Testing package contains only `<Name>Testing`. It also installs the `nn-swift-ui-kit`, `nn-test-kit`, `nn-testing`, and `nn-macos-architecture` skills when the `claude` command is available; see [Skills](#skills) for marketplace requirements.
+
+The `<Name>MacOS` package starts with a library linked to the app and a `<Name>MacOSTests` target. The command reuses the package on reruns, including after you replace the starter library with your own feature libraries. If the app still uses Xcode’s starter scene body, the command creates `MainScene.swift` and `SettingsScene.swift` and moves the starter `ContentView.swift` beside the main scene when present.
 
 Run it from the project folder with Xcode closed. The project must use Xcode's JSON project format and a synchronized app folder. Before applying setup, commit or stash changes, including untracked files, in the top-level folders the command will modify. The app, its hosted tests, and generated packages target macOS 27. The app uses Swift 6 and treats warnings as errors.
 
@@ -102,6 +108,12 @@ nnscaffold app testing --preview
 
 Remove `--preview` to apply the changes and install the skills: `app ui` installs `nn-swift-ui-kit`; `app testing` installs `nn-test-kit` and `nn-testing`, plus `nn-ui-testing` when the app supports iOS.
 
+## Xcode test plans
+
+`nnscaffold cli init`, `nnscaffold macos init`, and `nnscaffold mcp init` create or update `AllUnitTests.xctestplan` when run in an Xcode project and link it to the shared scheme. Rerun `macos init` on an existing scaffold to pick up the app’s unit test target and `<Name>MacOSTests` when present. If the test plan or scheme needs repair, setup continues and the report tells you what to fix before running `nnscaffold test-plan`.
+
+Run `nnscaffold test-plan` from the folder containing the Xcode project to update the plan directly. It includes unit test targets from the Xcode project and nearby Swift packages. `nnscaffold cli add-kit` and `nnscaffold package add-target` also include the Xcode project’s own unit test targets when updating the plan.
+
 ## Skills
 
 `cli init` and `mcp init` create or append a project-specific section in `CLAUDE.md`, directing agents to load the architecture skill before design, planning, or coding, and `nn-scaffold` before running nnscaffold. The file lives beside the Xcode project, or inside a standalone MCP server package. An existing section with the same heading is preserved. The catch-up workflow includes missing guidance for existing tools in its **Address** list and fix plans.
@@ -114,7 +126,7 @@ claude plugin marketplace add nikolainobadi/nn-skills-marketplace
 
 This replaces `nn-swift-skills`. Update existing package plugin references to the kebab-case names: `nn-argument-parser`, `nn-file-kit`, `nn-shell-kit`, `swift-picker-kit`, `console-progress-kit`, `mcp-server-kit`, `nn-swift-ui-kit`, and `nn-test-kit`. The last replaces the former `NnTesting` API reference plugin.
 
-Register `nn-private-skills-marketplace` before using commands that install architecture, test-writing, or Firebase skills. `cli init` installs `nn-cli-architecture` and `mcp init` installs `nn-mcp-architecture` from this private marketplace; both also install `nn-scaffold` from `nn-skills-marketplace`. `cli init`, `mcp init`, and `macos init` install `nn-testing`; `ios init` also installs `nn-ui-testing`. The debug-only `ios firebase` command installs `nn-fire-kit` and `nn-login-ui`, including with `--skip-project-setup`; its preview lists the planned skills. After a run with `--skip-project-setup`, rerun `nnscaffold ios firebase` without that flag to add the Firebase project and local configuration. The command reuses the Networking and LoginKit packages and login screen when the local login wiring is complete.
+Register `nn-private-skills-marketplace` before using commands that install architecture, test-writing, or Firebase skills. `cli init` installs `nn-cli-architecture` and `mcp init` installs `nn-mcp-architecture` from this private marketplace; both also install `nn-scaffold` from `nn-skills-marketplace`. `ios init` and `macos init` install `nn-ios-architecture` and `nn-macos-architecture`, respectively, from the private marketplace. `cli init`, `mcp init`, and `macos init` install `nn-testing`; `ios init` also installs `nn-ui-testing`. The debug-only `ios firebase` command installs `nn-fire-kit` and `nn-login-ui`, including with `--skip-project-setup`; its preview lists the planned skills. After a run with `--skip-project-setup`, rerun `nnscaffold ios firebase` without that flag to add the Firebase project and local configuration. The command reuses the Networking and LoginKit packages and login screen when the local login wiring is complete.
 
 The architecture skills save multi-phase implementation plans so each phase can start in a fresh session. The plan records the goal, scope, build and test commands, and shared decisions. Each phase records its status, dependencies, and what to read first.
 
