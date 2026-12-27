@@ -1,6 +1,6 @@
 # nn-scaffold
 
-A Claude Code skill that teaches an agent how to run [nnscaffold](https://github.com/nikolainobadi/nnscaffold-releases), the tool that generates Swift packages, command-line tools, MCP servers, and app project layouts for an Xcode project. It covers each command's arguments and flags, the `--spec` JSON formats, which folder to run each command from, what each command writes and prints, and when it stops. It doesn't cover how to design the code nnscaffold generates.
+A Claude Code skill that teaches an agent how to run [nnscaffold](https://github.com/nikolainobadi/nnscaffold-releases), the tool that generates Swift packages, command-line tools, MCP servers, app project layouts for an Xcode project, and starter Firestore rules. It covers each command's arguments and flags, the `--spec` JSON formats, which folder to run each command from, what each command writes and prints, and when it stops. It doesn't cover how to design the code nnscaffold generates.
 
 ## Contents
 
@@ -36,6 +36,7 @@ The skill activates on its own for requests that run or ask about an nnscaffold 
 | `skills/nn-scaffold/references/cli-spec.md` | The `--spec` JSON format for `cli add-command` and `cli add-use-case` |
 | `skills/nn-scaffold/references/mcp.md` | The `mcp` commands for Swift MCP servers |
 | `skills/nn-scaffold/references/apps-and-packages.md` | `package`, `test-plan`, `ios`, `macos`, and `app` |
+| `skills/nn-scaffold/references/firebase.md` | The `firebase` commands for Firestore rules, Cloud Functions, emulator config, and their tests |
 
 ## Requirements
 

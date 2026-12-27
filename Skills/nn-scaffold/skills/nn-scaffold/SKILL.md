@@ -5,7 +5,7 @@ description: Reference for running the nnscaffold CLI, covering each command's a
 
 # nn-scaffold
 
-How to run `nnscaffold`, the command-line tool that generates Swift packages, command-line tools, MCP servers, and app project layouts for an Xcode project. This skill covers what each command accepts, what it does, and when it stops. It does not cover how to design the code it generates.
+How to run `nnscaffold`, the command-line tool that generates Swift packages, command-line tools, MCP servers, app project layouts for an Xcode project, starter Firestore rules, and starter Cloud Functions. This skill covers what each command accepts, what it does, and when it stops. It does not cover how to design the code it generates.
 
 ## Before running anything
 
@@ -20,7 +20,7 @@ How to run `nnscaffold`, the command-line tool that generates Swift packages, co
 | `--non-interactive` | Never prompt. A required value that wasn't passed stops the command with an error naming the flag to pass. |
 | `--yes` | Treats confirmation prompts as approved. It doesn't stop other prompts, and it doesn't skip the architecture check below. |
 | `--preview` | Shows the files and edits the command would make, and writes nothing. Every command except `cli status` takes it. |
-| `--header` / `--no-header` | `--header` adds a header comment (file name, module, author, date) to each new file. The command stops if git has no `user.name`. Off by default. Every command except `cli status` and `test-plan` takes it. |
+| `--header` / `--no-header` | `--header` adds a header comment (file name, module, author, date) to each new file. The command stops if git has no `user.name`. Off by default. Every command except `cli status`, `test-plan`, and the `firebase` commands (`add-rules`, `add-functions`, `add-callable`) takes it. |
 
 Without a terminal (an agent's shell, a script), a question left unanswered stops the command, so pass every value a command would ask for. Each command's "Skipping the questions" table lists the flag for each question. Add `--non-interactive` to make that explicit.
 
@@ -47,6 +47,7 @@ Read the reference for a command group completely before running any command in 
 | `--spec` files for `cli add-command` and `cli add-use-case` | | [references/cli-spec.md](references/cli-spec.md) |
 | `mcp`: Swift MCP servers | `init`, `add-feature`, `add-capability` | [references/mcp.md](references/mcp.md) |
 | Packages, test plans, and apps | `package init`, `package add-target`, `test-plan`, `ios init`, `macos init`, `app ui`, `app testing` | [references/apps-and-packages.md](references/apps-and-packages.md) |
+| `firebase`: Firestore rules, Cloud Functions, emulator config, and their tests | `add-rules`, `add-functions`, `add-callable` | [references/firebase.md](references/firebase.md) |
 
 Read `cli-spec.md` completely before writing or changing a spec file, even when `cli.md` is already loaded.
 

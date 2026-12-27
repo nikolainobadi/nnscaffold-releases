@@ -16,7 +16,7 @@ A Homebrew-installed copy of nnscaffold can offer to upgrade to a new minor or m
 
 `nnscaffold cli init` accepts a tool named after its app, ignoring case. For example, a tool named `nelix` beside a `Nelix` Xcode project goes in `NelixCLI/`, with `NelixCLI` and `NelixCLITests` targets, while its executable product remains `nelix`. The `<App>CLI` folder or package name must be available. Tools with other names keep their existing layout.
 
-Root-parent selection displays the executable product's name when one is declared, falling back to the target name otherwise. `--parent` accepts either name for the root command. Existing tools require no architecture catch-up for this naming change.
+Root-parent selection displays the executable product's name when one is declared, falling back to the target name otherwise. `--parent` accepts either name for the root command. When a leaf command shares a command group's name, `--parent` selects the group. Multiple groups with the same name still produce an ambiguity error. Existing tools require no architecture catch-up for this naming change.
 
 ## Homebrew updates for CLI tools
 
@@ -30,7 +30,7 @@ Flow files list only the performer's use cases and a shared inspector in their C
 
 `nnscaffold cli add-command`, `nnscaffold cli add-prompter`, and `nnscaffold cli add-use-case` use testing modules in generated tests when matching modules are dependencies of the tool's test target. Imports without a matching testing dependency stay unchanged.
 
-New tools include an architecture check for tests importing production modules that have testing equivalents. Generated checks also cover command formatting, immediate picker confirmations, `UseCase` suffixes, dependency minimums, and warnings-as-errors settings. They prohibit `mutating func` and `inout` parameters or closures in both the tool and Core package sources. Use the `nn-cli-architecture` catch-up workflow for existing tools: make domain rules return new values, and replace shared-state `(inout State) throws -> Outcome` update closures with `(State) throws -> (state: State, outcome: Outcome)`, writing the returned state inside the atomic update. Regenerate existing checks with `nnscaffold cli add-architecture-tests`.
+New tools include an architecture check for tests importing production modules that have testing equivalents. Generated checks also cover command formatting, immediate picker confirmations, `UseCase` suffixes, dependency minimums, and warnings-as-errors settings. They prohibit `mutating func` and `inout` parameters or closures in both the tool and Core package sources. For existing tools, use `nn-catch-up` to identify affected code. Make domain rules return new values and replace shared-state `(inout State) throws -> Outcome` update closures with `(State) throws -> (state: State, outcome: Outcome)`, writing the returned state inside the atomic update. Regenerate existing checks with `nnscaffold cli add-architecture-tests`.
 
 `cli init`, `mcp init`, and `package init` generate packages targeting macOS 27 or later. For new CLI projects, `cli init` sets minimum versions of NnFileKit 0.12.0 and NnShellKit 2.5.2 in the Core package and SwiftPickerKit 0.16.0 in the tool package. For existing projects, raise each dependency's minimum wherever it appears in either `Package.swift`. Regenerate the checks with `nnscaffold cli add-architecture-tests` to flag lower requirements in both packages.
 
@@ -38,9 +38,9 @@ The generated checks also flag `< /dev/null` in both packages' sources and tests
 
 SwiftPickerKit 0.16.0 asks for confirmation when only one item is available. Empty lists skip the picker. If a selection is required, an empty list throws `PickerNoItemsError`.
 
-For stores whose updates await while holding a lock, the `nn-cli-architecture` catch-up workflow requires both `update(_:)` and its change closure to be `async throws`, using `FileSystem.withExclusiveLockAsync(at:_:)`. Replace synchronous lock calls in async updates, including calls bridged through `Task { }`. Synchronous updates continue to use `FileSystem.withExclusiveLock(at:_:)`.
+For stores whose updates await while holding a lock, the CLI architecture rules require both `update(_:)` and its change closure to be `async throws`, using `FileSystem.withExclusiveLockAsync(at:_:)`. Replace synchronous lock calls in async updates, including calls bridged through `Task { }`. Synchronous updates continue to use `FileSystem.withExclusiveLock(at:_:)`.
 
-Before extending an existing tool, run `nnscaffold cli status` from the repository root to compare its `.nn-cli-architecture` marker with nnscaffold's version without changing files. Use the `nn-cli-architecture` catch-up workflow to bring an older tool up to date. Generated commands use `NnWorkflowCommand` and `NnStatelessResultsFormatter`; `cli init` requires NnArgumentParser 3.0.0 or later. Before adding generated commands to an existing tool, rename its commands' conformance from `NnFormattedWorkflowCommand` to `NnWorkflowCommand` and raise its NnArgumentParser requirement to 3.0.0 together.
+Before extending an existing tool, run `nnscaffold cli status` from the repository root to compare its `.nn-cli-architecture` marker with nnscaffold's version without changing files. Use `nn-catch-up` to bring an older tool up to date. Generated commands use `NnWorkflowCommand` and `NnStatelessResultsFormatter`; `cli init` requires NnArgumentParser 3.0.0 or later. Before adding generated commands to an existing tool, rename its commands' conformance from `NnFormattedWorkflowCommand` to `NnWorkflowCommand` and raise its NnArgumentParser requirement to 3.0.0 together.
 
 `cli init` generates a ConsoleProgressKit dependency of 0.9.0 or later. For terminal-width formatting in an existing tool, raise its ConsoleProgressKit minimum to 0.9.0. The `nn-cli-architecture` workflow allows results formatters to hold `outputWidth: Int?` alongside their `TextStyler`, supplied by the command's computed `resultsFormatter` using `TerminalCapabilities.size(for: .standardOutput)?.width`. Read terminal facts directly from `TerminalCapabilities`, rather than the context factory. When the width is `nil`, leave output unwrapped and untruncated.
 
@@ -66,7 +66,7 @@ For plans written with nn-agent-steps' `step-plan` or run with `step-phase`, fol
 
 Architecture reviews and catch-ups suggest removing exceptions the tool no longer needs. Catch-up checks exceptions even when no architecture changes are pending and requires you to resolve stale exceptions before it advances the version marker. A rule change can make an exception stale when it changes the specific rule the exception cites. When recording a new exception, cite the most specific place that states the rule and summarize it in a few words.
 
-Once you resolve all **Address** items and your tool's tests pass, the `nn-cli-architecture` catch-up workflow records the skill's version in `.nn-cli-architecture` without asking for confirmation. This also applies when you finish a saved plan in a later session.
+Once you resolve all **Address** items and your tool's tests pass, `nn-catch-up` records the CLI architecture skill's version in `.nn-cli-architecture` without asking for confirmation. This also applies when you finish a saved plan in a later session.
 
 A CLI performer can use `ProgressDisplay.track` to show one progress activity per call to a library use case. Use a use case in the executable target when the activity needs to report progress updates as it runs.
 
@@ -78,6 +78,8 @@ When editing Swift files under the architecture guidance, sort imports by module
 
 In an Xcode project, omitting the server name uses `<ProjectName>MCPServer` when that name is valid and available. Pass a different name as the first argument to override it.
 
+`mcp init` records the nnscaffold version in `.nn-mcp-architecture` inside the server package so `nn-catch-up` can identify pending architecture changes.
+
 ## macOS app setup
 
 `nnscaffold macos init` sets up a new Xcode project as a macOS app: it moves the app folder into the standard layout, adds an `AppLauncher` and blank `TestApp` for unit tests, creates UI, macOS, and Testing packages and a missing unit test target, and links the packages to the appropriate targets. Pass `--ui-tests` to create a missing UI test target. The command reuses an existing UI test target with either invocation. Without a UI test target, a new Testing package contains only `<Name>Testing`. It also installs the `nn-swift-ui-kit`, `nn-test-kit`, `nn-testing`, and `nn-macos-architecture` skills when the `claude` command is available; see [Skills](#skills) for marketplace requirements.
@@ -88,12 +90,22 @@ Run it from the project folder with Xcode closed. The project must use Xcode's J
 
 Rerun `nnscaffold macos init` or `nnscaffold ios init` to finish a partially scaffolded project. Both reuse existing packages that expose the required libraries and add missing test targets, package registrations, and links.
 
+During new app setup, `macos init` and `ios init` record the nnscaffold version beside the Xcode project in `.nn-macos-architecture` or `.nn-ios-architecture`, respectively. An app with an existing `AppLauncher.swift` or architecture marker skips this step.
+
 ```sh
 nnscaffold macos init --preview
 nnscaffold macos init --bundle-id com.example.MyApp
 ```
 
 `--preview` shows the planned changes without writing files or installing skills. Replace `com.example.MyApp` with your app's bundle identifier. Both `macos init` and `ios init` use `--bundle-id` only when the identifier is missing or still set to Xcode's placeholder. In that case, omit the flag to choose interactively. To change a configured identifier, edit it in Xcode.
+
+## Firebase backend setup
+
+Run these commands from the Firebase project root to scaffold a backend for local emulator testing. Pass `--preview` to any of them to review the changes before applying them.
+
+- `nnscaffold firebase add-rules` fills in missing Firestore rules, emulator configuration, and starter tests for a single-database project. It preserves existing rules and tests. New rules deny all access until you define what your app needs.
+- `nnscaffold firebase add-functions` creates a TypeScript Cloud Functions project with emulator tests for a project without an existing functions setup.
+- `nnscaffold firebase add-callable <name> --feature <feature>` adds a callable, its test, and its export to a project with `functions/src/index.ts`. The starter callable refuses every request until you implement it.
 
 ## Existing app setup
 
@@ -131,6 +143,14 @@ Register `nn-private-skills-marketplace` before using commands that install arch
 The architecture skills save multi-phase implementation plans so each phase can start in a fresh session. The plan records the goal, scope, build and test commands, and shared decisions. Each phase records its status, dependencies, and what to read first.
 
 Open `.plans/next-phase.md` at the repository root to find the saved plan and its first phase. If ShellBoss is unavailable or saving through it fails, the plan itself is saved in the repository's Git-ignored `.plans/` directory.
+
+`nn-catch-up`, included with the `nn-architecture` plugin, can review tracked CLI tools, MCP servers, iOS apps, and macOS apps together from the repository root. Requests through `nn-cli-architecture` route to this shared skill, and existing CLI markers and exception files keep their locations.
+
+The `nn-package-updates` skill checks your own Swift packages in SwiftPM and Xcode projects, explains what updates require, and updates lockfiles on request. When it is installed, `nn-catch-up` also reports available package updates. Those updates are optional for advancing an architecture marker.
+
+The `nn-firebase-backend` plugin includes `nn-firestore-rules` and `nn-cloud-functions` for designing and testing Firebase backends, including guidance for migrating JavaScript functions to TypeScript. Both `nn-firebase-backend` and `nn-package-updates` are distributed through `nn-private-skills-marketplace`.
+
+The `nn-ios-architecture` skill guides new apps to put features in one `<Name>Features` package with one library per feature. Existing apps can keep one package per feature.
 
 For command arguments, flags, spec formats, working directories, and stopping conditions, install the `nn-scaffold` reference skill:
 

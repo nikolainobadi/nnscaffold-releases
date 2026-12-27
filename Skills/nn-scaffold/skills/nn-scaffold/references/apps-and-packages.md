@@ -98,6 +98,7 @@ Run it from the folder holding a new Xcode iOS project, before changing anything
 - `<Name>UI/`, a package whose library re-exports NnSwiftUIKit
 - `<Name>Testing/`, a package with three libraries that re-export NnTestKit: `<Name>Testing`, `<Name>UITesting`, and `<Name>TestVariables`
 - any missing unit and UI test targets, as `<Name>UnitTests` and `<Name>UITests`, each with a starter file
+- `.nn-ios-architecture` beside the `.xcodeproj`, holding the nnscaffold version. Written only on the run that creates `AppLauncher.swift`, and never over an existing one
 
 **Moves:** the app file (the one file in `<Name>/` that declares a `struct <Type>: App`) to `Sources/App/Production/` from wherever it is, and `ContentView.swift` to `Sources/Features/` and `Assets.xcassets` to `Resources/` while they're directly in `<Name>/`. The app file's `@main` is removed. When the run also creates the launcher, the app type (`MyApp` in a new Xcode 27 project) is renamed to `<Name>App`; an existing launcher keeps the current name, and so does a `<Name>App` that isn't a valid Swift type name. A missing piece the run doesn't create, such as a deleted `ContentView.swift`, is skipped.
 
@@ -158,6 +159,7 @@ The same as `ios init`, for a new Xcode project to set up as a macOS-only app. T
 - **Test plan:** creates `<Name>/TestPlans/AllUnitTests.xctestplan`, or adds the unit test targets missing from it (existing packages', `<Name>MacOSTests`, and the Xcode project's own, including a new `<Name>UnitTests`), and links it to the `<Name>` scheme, so there's no need to run `nnscaffold test-plan` afterward. UI test targets are left out. `ios init` doesn't do this.
   - **When it can't:** such as when the scheme has no Test action, it still sets up the app, leaves the test plan and scheme alone, and reports the problem and the fix. Make that fix, then run `nnscaffold test-plan`.
   - **On a rerun:** a project set up before this existed gets only the test plan and the scheme link.
+- **Marker:** writes `.nn-macos-architecture` beside the `.xcodeproj` in place of `.nn-ios-architecture`, under the same conditions. It's still written when the test plan can't be updated.
 - **UI tests are opt-in:** a missing UI test target is created only with `--ui-tests`. Without it, the Testing package has only `<Name>Testing`, the app target links no testing library, and no `<Name>UITests/` folder or name can stop the run. A UI test target already in the project is reused and linked either way, with `<Name>UITesting` and `<Name>TestVariables`.
 - **Installs:** the NnSwiftUIKit and NnTestKit API skills, the unit testing skill, and the `nn-macos-architecture` skill in place of `nn-ios-architecture` (no UI testing skill).
 
