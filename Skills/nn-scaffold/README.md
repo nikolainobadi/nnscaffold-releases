@@ -1,6 +1,6 @@
 # nn-scaffold
 
-A Claude Code skill that teaches an agent how to run [nnscaffold](https://github.com/nikolainobadi/nnscaffold-releases), the tool that generates Swift packages, command-line tools, MCP servers, app project layouts for an Xcode project, and starter Firestore rules. It covers each command's arguments and flags, the `--spec` JSON formats, which folder to run each command from, what each command writes and prints, and when it stops. It doesn't cover how to design the code nnscaffold generates.
+A Claude Code skill that teaches an agent how to run [nnscaffold](https://github.com/nikolainobadi/nnscaffold-releases), the tool that generates Swift packages, command-line tools, MCP servers, app project layouts for an Xcode project, starter Firestore rules, and starter Cloud Functions, and installs the Claude Code skills a project is missing. It covers each command's arguments and flags, the `--spec` JSON formats, which folder to run each command from, what each command writes and prints, and when it stops. It doesn't cover how to design the code nnscaffold generates.
 
 ## Contents
 
@@ -26,6 +26,7 @@ The skill activates on its own for requests that run or ask about an nnscaffold 
 - "Add a `Manifest` Kit to the Core package with nnscaffold" → reads `references/cli.md` and runs `nnscaffold cli add-kit Manifest` with every flag passed.
 - "Write the spec for this new command" → reads `references/cli-spec.md` and writes the JSON file for `cli add-command --spec`.
 - "Set this new iOS project up with nnscaffold" → reads `references/apps-and-packages.md` and runs `nnscaffold ios init`.
+- "Make sure this older project has all the skills it should" → reads `references/skills.md` and runs `nnscaffold skills sync --preview` before installing anything.
 
 ## Files
 
@@ -37,6 +38,7 @@ The skill activates on its own for requests that run or ask about an nnscaffold 
 | `skills/nn-scaffold/references/mcp.md` | The `mcp` commands for Swift MCP servers, and registering a server with Claude Code |
 | `skills/nn-scaffold/references/apps-and-packages.md` | `package`, `test-plan`, `ios`, `macos`, and `app` |
 | `skills/nn-scaffold/references/firebase.md` | The `firebase` commands for Firestore rules, Cloud Functions, emulator config, and their tests |
+| `skills/nn-scaffold/references/skills.md` | `skills sync`, which installs the Claude Code skills an existing project is missing |
 
 ## Requirements
 

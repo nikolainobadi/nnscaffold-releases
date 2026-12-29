@@ -144,6 +144,10 @@ Register `nn-private-skills-marketplace` before using commands that install arch
 
 Use the architecture skills for project structure and your preferred workflow for planning and implementation. The `nn-architecture` skill defines the formats for architecture exceptions and changelogs.
 
+To install missing Claude Code skills for an existing NnArgumentParser tool, MCPServerKit server, or iOS or macOS app, run `nnscaffold skills sync --preview` from the folder containing the `.xcodeproj` or from the standalone Swift package folder. Run `nnscaffold skills sync` from the same folder to install the listed skills for that project. From an Xcode project folder, sync also picks up supported tools and servers in immediate subfolders.
+
+Sync uses the corresponding `init` commands’ skill sets and includes the NnVersionKit skill for tools that use it. Plugins explicitly disabled in `.claude/settings.json` stay disabled. If your app still contains only Xcode’s starter files, run `nnscaffold ios init` or `nnscaffold macos init` first.
+
 `cli init`, `mcp init`, `ios init`, and `macos init` install `nn-project-updates` for new projects. For an existing project, register the private marketplace, then run this from the project root to enable the plugin for that project:
 
 ```sh

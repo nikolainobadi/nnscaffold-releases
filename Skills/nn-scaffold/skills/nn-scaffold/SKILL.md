@@ -5,13 +5,13 @@ description: Reference for running the nnscaffold CLI, covering each command's a
 
 # nn-scaffold
 
-How to run `nnscaffold`, the command-line tool that generates Swift packages, command-line tools, MCP servers, app project layouts for an Xcode project, starter Firestore rules, and starter Cloud Functions. This skill covers what each command accepts, what it does, and when it stops. It does not cover how to design the code it generates.
+How to run `nnscaffold`, the command-line tool that generates Swift packages, command-line tools, MCP servers, app project layouts for an Xcode project, starter Firestore rules, and starter Cloud Functions, and installs the Claude Code skills a project is missing. This skill covers what each command accepts, what it does, and when it stops. It does not cover how to design the code it generates.
 
 ## Before running anything
 
 - **Install:** `brew install nikolainobadi/nn/nnscaffold`. If `nnscaffold` isn't on the path, stop and tell the user to install it. Don't install it yourself, and never write the files a command would generate by hand.
-- **Version:** `nnscaffold --version`. This skill describes nnscaffold 0.18.0. `nnscaffold <command> --help` is the final word on a command's flags.
-- **Where to run it:** every command reads the folder it runs in. Most need the folder that holds the `.xcodeproj`, and package and tool commands look in the folders directly below it, not in the current folder. Each command's section in the references says which.
+- **Version:** `nnscaffold --version`. This skill is released with nnscaffold, so its plugin's version is the nnscaffold version it describes. `nnscaffold <command> --help` is the final word on a command's flags.
+- **Where to run it:** every command reads the folder it runs in. Most need the folder that holds the `.xcodeproj`, and package and tool commands look in the folders directly below it, not in the current folder. `skills sync` looks in the current folder too. Each command's section in the references says which.
 
 ## Shared flags
 
@@ -19,8 +19,8 @@ How to run `nnscaffold`, the command-line tool that generates Swift packages, co
 | --- | --- |
 | `--non-interactive` | Never prompt. A required value that wasn't passed stops the command with an error naming the flag to pass. |
 | `--yes` | Treats confirmation prompts as approved. It doesn't stop other prompts, and it doesn't skip the architecture check below. |
-| `--preview` | Shows the files and edits the command would make, and writes nothing. Every command except `cli status` takes it. |
-| `--header` / `--no-header` | `--header` adds a header comment (file name, module, author, date) to each new file. The command stops if git has no `user.name`. Off by default. Every command except `cli status`, `test-plan`, and the `firebase` commands (`add-rules`, `add-functions`, `add-callable`) takes it. |
+| `--preview` | Shows the files and edits the command would make, or the skills `skills sync` would install, and changes nothing. Every command except `cli status` takes it. |
+| `--header` / `--no-header` | `--header` adds a header comment (file name, module, author, date) to each new file. The command stops if git has no `user.name`. Off by default. Every command except `cli status`, `test-plan`, `skills sync`, and the `firebase` commands (`add-rules`, `add-functions`, `add-callable`) takes it. |
 | `--only tests` / `--only production` | Writes only the tests or only the production code. Run `tests` first, then `production`. Only `cli add-command`, `add-helper`, `add-prompter`, and `add-use-case` take it: see **Tests and production in separate runs** in [references/cli.md](references/cli.md). |
 
 Without a terminal (an agent's shell, a script), a question left unanswered stops the command, so pass every value a command would ask for. Each command's "Skipping the questions" table lists the flag for each question. Add `--non-interactive` to make that explicit.
@@ -36,7 +36,7 @@ Pass `--header` when the project's existing Swift files start with a header comm
 - **Placeholders:** generated code holds stubs such as `fatalError("nnscaffold: implement …")` and descriptions such as `nnscaffold: describe <tool>`. The report prints a search that lists them, and the work isn't done while any remain.
 - **Tests to write:** commands that generate tests list the test files still to write under `Tests to write:`.
 - **Failures:** a command that stops changes nothing. Report its message, fix what it names, and run it again. Don't create or repair its files by hand to get past it.
-- **Skill installs:** `cli init`, `cli add-update-prompt`, `mcp init`, `ios init`, `macos init`, `app ui`, and `app testing` install Claude Code plugins with `claude plugin install`. A failed install doesn't fail the command, and the report gives the command to install it by hand.
+- **Skill installs:** `cli init`, `cli add-update-prompt`, `mcp init`, `ios init`, `macos init`, `app ui`, `app testing`, and `skills sync` install Claude Code plugins with `claude plugin install`. A failed install doesn't fail the command, and the report gives the command to install it by hand.
 
 ## Commands
 
@@ -49,6 +49,7 @@ Read the reference for a command group completely before running any command in 
 | `mcp`: Swift MCP servers, and registering one with Claude Code | `init`, `add-feature`, `add-capability` | [references/mcp.md](references/mcp.md) |
 | Packages, test plans, and apps | `package init`, `package add-target`, `test-plan`, `ios init`, `macos init`, `app ui`, `app testing` | [references/apps-and-packages.md](references/apps-and-packages.md) |
 | `firebase`: Firestore rules, Cloud Functions, emulator config, and their tests | `add-rules`, `add-functions`, `add-callable` | [references/firebase.md](references/firebase.md) |
+| `skills`: installing the Claude Code skills an existing project is missing | `sync` | [references/skills.md](references/skills.md) |
 
 Read `cli-spec.md` completely before writing or changing a spec file, even when `cli.md` is already loaded.
 
