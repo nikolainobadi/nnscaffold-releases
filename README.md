@@ -144,10 +144,10 @@ Register `nn-private-skills-marketplace` before using commands that install arch
 
 Use the architecture skills for project structure and your preferred workflow for planning and implementation. The `nn-architecture` skill defines the formats for architecture exceptions and changelogs.
 
-`cli init`, `mcp init`, `ios init`, and `macos init` install `nn-project-updates` for new projects. For an existing project, install it after registering the private marketplace:
+`cli init`, `mcp init`, `ios init`, and `macos init` install `nn-project-updates` for new projects. For an existing project, register the private marketplace, then run this from the project root to enable the plugin for that project:
 
 ```sh
-claude plugin install nn-project-updates@nn-private-skills-marketplace
+claude plugin install nn-project-updates@nn-private-skills-marketplace --scope project
 ```
 
 The plugin replaces the standalone `nn-package-updates` plugin. Uninstall the standalone plugin if you have it. Run `/nn-project-updates:nn-catch-up` from the repository root to review tracked CLI tools, MCP servers, iOS apps, and macOS apps together. The catch-up skill moved from `nn-architecture` and still uses the same architecture markers and exception files.
