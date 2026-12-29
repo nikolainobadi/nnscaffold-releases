@@ -146,11 +146,17 @@ Open `.plans/next-phase.md` at the repository root to find the saved plan and it
 
 `nn-catch-up`, included with the `nn-architecture` plugin, can review tracked CLI tools, MCP servers, iOS apps, and macOS apps together from the repository root. Requests through `nn-cli-architecture` route to this shared skill, and existing CLI markers and exception files keep their locations.
 
+To resume an unfinished catch-up in another session, commit the `.nn-<kind>-architecture-catch-up.md` file beside the project's architecture marker with your changes, then ask `nn-catch-up` to continue. The file tracks what's done and what's left. The skill removes it when it advances the marker after the catch-up.
+
+When catching up an iOS or macOS app that still uses `project.pbxproj`, start with the architecture skill's workflow for converting to the JSON `project.xcproj` format. Check that everyone who opens the project and every CI job can use the new format. If anyone still needs Xcode 26, keep the existing format and record an architecture exception.
+
 The `nn-package-updates` skill checks your own Swift packages in SwiftPM and Xcode projects, explains what updates require, and updates lockfiles on request. When it is installed, `nn-catch-up` also reports available package updates. Those updates are optional for advancing an architecture marker.
 
 The `nn-firebase-backend` plugin includes `nn-firestore-rules` and `nn-cloud-functions` for designing and testing Firebase backends, including guidance for migrating JavaScript functions to TypeScript. Both `nn-firebase-backend` and `nn-package-updates` are distributed through `nn-private-skills-marketplace`.
 
-The `nn-ios-architecture` skill guides new apps to put features in one `<Name>Features` package with one library per feature. Existing apps can keep one package per feature.
+The `nn-ios-architecture` skill puts new iOS features in `<Name>iOS`, with one library per feature. Keep feature libraries independent and put code they share in support libraries. During catch-up, rename an existing `<Name>Features` package to `<Name>iOS` or follow the skill's package migration workflow to move separate feature packages into `<Name>iOS` one library at a time. For apps that ship on both iOS and macOS, put feature and support libraries used by both platforms in `<Name>Core` and platform-specific feature libraries in `<Name>iOS` and `<Name>MacOS`.
+
+For an iOS app without an architecture marker, a full catch-up covers older code in a series of plans that each leave the app releasable. Large iOS architecture reviews run one part per session and save findings along the way. The final report highlights bugs users could notice and lists approved architecture exceptions separately.
 
 For command arguments, flags, spec formats, working directories, and stopping conditions, install the `nn-scaffold` reference skill:
 
