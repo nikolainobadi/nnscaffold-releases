@@ -62,7 +62,9 @@ For commands whose results determine success or failure, `nn-cli-architecture` a
 
 When adding or reshaping commands with `nn-cli-architecture`, include a test plan covering the affected behavior, including flag and use-case changes. Write and run the planned tests as part of completing the work. Give each command or feature its own implementation phase with its tests; identify any tests that must wait for a named later phase. When ShellBoss tools are available, plans are saved with one todo per phase. Architecture catch-up reports use a concise **Address** list covering affected code from every pending entry and include those fixes in plans saved in ShellBoss when its tools are available. An entry's **Requires catch-up** flag controls only whether nnscaffold's `cli` commands stop; it does not limit the catch-up report or plan.
 
-For plans written with nn-agent-steps' `step-plan` or run with `step-phase`, follow **When the plan is carried out in steps** in the `nn-cli-architecture` add-command workflow. Commit the first tests before the generated command skeleton and its flow file, then implement one behavior per test-first cycle.
+`nnscaffold cli add-command`, `add-helper`, `add-prompter`, and `add-use-case` can generate tests and production code in separate runs. In a tool with a test target, run with `--only tests` first, then rerun with the same arguments and `--only production`. Tests that reference new types compile once those types are generated. Omit `--only` to generate both in one run when a test target is available. With `--only` and `--preview`, you see only the selected files and edits. If `add-use-case` needs manual wiring for a customized performer, it prints the lines for the selected part.
+
+To commit tests before production code, follow **When tests are committed before the code** in the `nn-cli-architecture` add-command workflow. This applies with any planning tool. Write the flow file with the command skeleton.
 
 Architecture reviews and catch-ups suggest removing exceptions the tool no longer needs. Catch-up checks exceptions even when no architecture changes are pending and requires you to resolve stale exceptions before it advances the version marker. A rule change can make an exception stale when it changes the specific rule the exception cites. When recording a new exception, cite the most specific place that states the rule and summarize it in a few words.
 
@@ -146,7 +148,7 @@ Open `.plans/next-phase.md` at the repository root to find the saved plan and it
 
 `nn-catch-up`, included with the `nn-architecture` plugin, can review tracked CLI tools, MCP servers, iOS apps, and macOS apps together from the repository root. Requests through `nn-cli-architecture` route to this shared skill, and existing CLI markers and exception files keep their locations.
 
-To resume an unfinished catch-up in another session, commit the `.nn-<kind>-architecture-catch-up.md` file beside the project's architecture marker with your changes, then ask `nn-catch-up` to continue. The file tracks what's done and what's left. The skill removes it when it advances the marker after the catch-up.
+To resume an unfinished catch-up in another session, commit the `.nn-<kind>-architecture-catch-up.md` file beside the project's architecture marker with your changes, then ask `nn-catch-up` to continue. The file tracks what's done and what's left. If a plan is in progress, `nn-catch-up` resumes it with the `next-phase` skill when available. The skill removes the catch-up file when it advances the marker after the catch-up.
 
 When catching up an iOS or macOS app that still uses `project.pbxproj`, start with the architecture skill's workflow for converting to the JSON `project.xcproj` format. Check that everyone who opens the project and every CI job can use the new format. If anyone still needs Xcode 26, keep the existing format and record an architecture exception.
 

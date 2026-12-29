@@ -13,7 +13,7 @@ How to run `nnscaffold`, the command-line tool that generates Swift packages, co
 - **Version:** `nnscaffold --version`. This skill describes nnscaffold 0.18.0. `nnscaffold <command> --help` is the final word on a command's flags.
 - **Where to run it:** every command reads the folder it runs in. Most need the folder that holds the `.xcodeproj`, and package and tool commands look in the folders directly below it, not in the current folder. Each command's section in the references says which.
 
-## Flags every command shares
+## Shared flags
 
 | Flag | Effect |
 | --- | --- |
@@ -21,6 +21,7 @@ How to run `nnscaffold`, the command-line tool that generates Swift packages, co
 | `--yes` | Treats confirmation prompts as approved. It doesn't stop other prompts, and it doesn't skip the architecture check below. |
 | `--preview` | Shows the files and edits the command would make, and writes nothing. Every command except `cli status` takes it. |
 | `--header` / `--no-header` | `--header` adds a header comment (file name, module, author, date) to each new file. The command stops if git has no `user.name`. Off by default. Every command except `cli status`, `test-plan`, and the `firebase` commands (`add-rules`, `add-functions`, `add-callable`) takes it. |
+| `--only tests` / `--only production` | Writes only the tests or only the production code, so each can be committed on its own. Run `tests` first, then `production`. Only `cli add-command`, `add-helper`, `add-prompter`, and `add-use-case` take it: see **Tests and production in separate runs** in [references/cli.md](references/cli.md). |
 
 Without a terminal (an agent's shell, a script), a question left unanswered stops the command, so pass every value a command would ask for. Each command's "Skipping the questions" table lists the flag for each question. Add `--non-interactive` to make that explicit.
 

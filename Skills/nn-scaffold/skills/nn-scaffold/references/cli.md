@@ -2,11 +2,11 @@
 
 Commands for a Swift command-line tool built on NnArgumentParser. The tool lives in its own package (`<tool>/`) beside an app's Xcode project, with a shared `<App>Core` package holding its libraries. `<App>` is the Xcode project's name.
 
-Contents: init · add-command · add-kit · add-group · add-prompter · add-helper · add-use-case · add-flow-tests · add-architecture-tests · add-update-prompt · status · Names
+Contents: init · add-command · add-kit · add-group · add-prompter · add-helper · add-use-case · add-flow-tests · add-architecture-tests · add-update-prompt · status · Tests and production in separate runs · Names
 
 Run every `cli` command from the repository root: the folder that holds the `.xcodeproj`, with the tool's package and `<App>Core` directly below it. They don't look for packages in the current folder itself.
 
-Commands marked [check] run the architecture check from `SKILL.md` and accept `--ignore-architecture`.
+Commands marked [check] run the architecture check from `SKILL.md` and accept `--ignore-architecture`. Four of them also take `--only`, described in **Tests and production in separate runs** near the end of this file.
 
 ## init
 
@@ -52,7 +52,7 @@ Stops when:
 nnscaffold cli add-command <name> --parent <parent> --abstract "<description>" \
   --passthrough|--no-passthrough --options|--no-options \
   (--inspector-location <feature|Kit> | --inspector <TypeName>) \
-  [--spec <file.json>] [--header] [--preview] [--ignore-architecture]
+  [--spec <file.json>] [--only tests|production] [--header] [--preview] [--ignore-architecture]
 ```
 
 Adds a command's feature folder, its test files, and its registration in the parent's `subcommands`.
@@ -149,9 +149,9 @@ Stops when:
 
 ```
 nnscaffold cli add-prompter <Value> --feature <path> --kind input|single|multi \
-  (--requirement <field> | --no-requirement) [--header] [--preview] [--ignore-architecture]
+  (--requirement <field> | --no-requirement) [--only tests|production] [--header] [--preview] [--ignore-architecture]
 nnscaffold cli add-prompter <Value> --feature <path> --kind input|single|multi --stage perform \
-  [--header] [--preview] [--ignore-architecture]
+  [--only tests|production] [--header] [--preview] [--ignore-architecture]
 ```
 
 Writes `<Value>Prompter.swift`, the type that asks one question, and its test file when the tool has a test target.
@@ -187,7 +187,7 @@ Stops when:
 ```
 nnscaffold cli add-helper <Name> --feature <path> --role detector|validator|classifier|builder \
   --stage inspection|collection|shared [--param <name:Type>]... [--returns <Type>] [--throws] \
-  [--header] [--preview] [--ignore-architecture]
+  [--only tests|production] [--header] [--preview] [--ignore-architecture]
 ```
 
 Writes `enum <Name><Role>` with one static stub method, and its test file when the tool has a test target.
@@ -221,7 +221,8 @@ Stops when:
 ## add-use-case [check]
 
 ```
-nnscaffold cli add-use-case --feature <Feature> --spec <file.json> [--header] [--preview] [--ignore-architecture]
+nnscaffold cli add-use-case --feature <Feature> --spec <file.json> [--only tests|production] \
+  [--header] [--preview] [--ignore-architecture]
 ```
 
 Adds the use cases in the spec's `useCases` list to an existing command. The spec format is in [cli-spec.md](cli-spec.md). `--spec` is required.
@@ -323,6 +324,25 @@ Prints one line comparing the tool's `.nn-cli-architecture` marker with nnscaffo
 - **no marker, or a marker that isn't a version:** catch up with the skill
 
 It changes nothing and always exits successfully. It stops only when there's no tool package below the current folder, or several.
+
+## Tests and production in separate runs
+
+`add-command`, `add-helper`, `add-prompter`, and `add-use-case` write tests and production code in one run. To get them separately, run the command twice with the same arguments: first with `--only tests`, then with `--only production`. `--only` is never asked for.
+
+| Command | `--only tests` | `--only production` |
+| --- | --- | --- |
+| `add-command` | the test files and `Shared/TestFactory+<Feature>.swift` | the feature folder, a new Kit inspector in the Core package if there is one, and the parent's `subcommands` edit |
+| `add-helper`, `add-prompter` | the test file | the helper or prompter |
+| `add-use-case` | the use cases' test files and the performer tests' `makeSUT` edit | the use cases, and the edits to the performer and the command file |
+
+- **Between the runs,** tests that name the new types don't compile, because those types don't exist yet.
+- **What each run prints:** the tests run lists `Tests to write:` and ends with a reminder to run again with `--only production`. The production run prints the search for the `nnscaffold: implement` stubs, and for `add-prompter`, how to ask the prompter. When `add-use-case` can't edit a performer that was changed by hand, each run prints only its own lines to add.
+- **With `--preview`,** only that part's files and edits are shown.
+
+Besides the command's own reasons to stop:
+- `--only tests` stops when the tool has no `Tests/<tool>Tests/`.
+- `--only tests` stops when any file name is taken, including a production file's. `--only production` checks only the production files, so the tests from the first run don't stop it.
+- `--only tests` stops after a production run: `add-command` finds its name taken, `add-use-case` finds the performer property taken, and `add-helper` and `add-prompter` find the file name taken.
 
 ## Names
 
