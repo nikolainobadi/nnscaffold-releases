@@ -2,7 +2,7 @@
 
 Commands for a Swift MCP server built on MCPServerKit. A server is a package whose `Package.swift` mentions `MCPServerKit` and has an executable target.
 
-Contents: init · add-feature · add-capability
+Contents: init · add-feature · add-capability · Registering a server with Claude Code
 
 ## init
 
@@ -23,7 +23,7 @@ Run it from the folder that should hold `<Name>/`. With one `.xcodeproj` there, 
 
 **Test plan:** with an `.xcodeproj`, it creates `<App>/TestPlans/AllUnitTests.xctestplan`, or adds the unit test targets missing from it (existing packages', the new server's, and the Xcode project's own), and links it to the `<App>` scheme, so there's no need to run `nnscaffold test-plan` afterward. When it can't, such as when the scheme isn't shared, it still creates the server, leaves the test plan and scheme alone, and reports the problem and the fix. Make that fix, then run `nnscaffold test-plan`; don't run `mcp init` again. A standalone server gets no test plan, and the report doesn't mention one.
 
-**Installs:** the MCPServerKit API skill, the nnscaffold skill, the MCP architecture skill, and the unit testing skill with `claude plugin install`, in the folder holding the `.xcodeproj`, or in `<Name>/` for a standalone server.
+**Installs:** the MCPServerKit API skill, the nnscaffold skill, the MCP architecture skill, the `nn-project-updates` plugin (for catching the server up later), and the unit testing skill with `claude plugin install`, in the folder holding the `.xcodeproj`, or in `<Name>/` for a standalone server.
 
 **Prints:** the files created and edited, the tests added to the test plan when there's an `.xcodeproj`, the skills installed, and the command to add the first feature.
 
@@ -109,3 +109,19 @@ Stops when:
 - the noun is invalid
 - the capability folder `<Noun><Kind>` already exists, in any case
 - no tool names are given, or one isn't snake_case, is repeated, or is already used in the server
+
+## Registering a server with Claude Code
+
+`nnscaffold` doesn't register the servers it creates. Do this only when the user asks. For any other client, give the executable's path and say that this skill doesn't cover it.
+
+1. In the server's package folder, run `swift build -c release`. The executable is `.build/release/<Name>`.
+2. Register it by its absolute path:
+
+   ```
+   claude mcp add -s user <Name> -- <absolute path to .build/release/<Name>>
+   ```
+
+   `-s user` makes it available in every project. Use `-s project` only when the user asks for it. Pass each value the server needs at startup as `-e KEY=value`, between `<Name>` and `--`.
+3. Run `claude mcp list` and check that the server shows as connected. If it doesn't, run the executable directly: a missing value prints one line to stderr that names it.
+
+Claude Code picks up the server in its next session.

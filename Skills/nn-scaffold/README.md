@@ -34,7 +34,7 @@ The skill activates on its own for requests that run or ask about an nnscaffold 
 | `skills/nn-scaffold/SKILL.md` | Installing nnscaffold, the flags every command shares, the architecture check, what to do after a run, and which reference to read for each command group |
 | `skills/nn-scaffold/references/cli.md` | The `cli` commands for Swift command-line tools |
 | `skills/nn-scaffold/references/cli-spec.md` | The `--spec` JSON format for `cli add-command` and `cli add-use-case` |
-| `skills/nn-scaffold/references/mcp.md` | The `mcp` commands for Swift MCP servers |
+| `skills/nn-scaffold/references/mcp.md` | The `mcp` commands for Swift MCP servers, and registering a server with Claude Code |
 | `skills/nn-scaffold/references/apps-and-packages.md` | `package`, `test-plan`, `ios`, `macos`, and `app` |
 | `skills/nn-scaffold/references/firebase.md` | The `firebase` commands for Firestore rules, Cloud Functions, emulator config, and their tests |
 

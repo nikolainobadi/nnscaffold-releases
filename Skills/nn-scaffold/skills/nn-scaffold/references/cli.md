@@ -29,11 +29,11 @@ A tool named after the app, ignoring case (`nelix` for a `Nelix` project), goes 
 
 The generated tool looks for a new version while a command runs and drops the lookup when the process exits, so a tool whose commands all finish first may never show the prompt. The prompt appears for a new minor or major version, not for a patch release alone. To change that, edit the `policy:` in `makeToolUpdater` in `DefaultContextFactory.swift`.
 
-It then installs the tool's Claude Code plugins, lists them in the report, and prints the command to add the first command.
+It then installs the tool's Claude Code plugins, including `nn-cli-architecture` and `nn-project-updates` (for catching the tool up later), lists them in the report, and prints the command to add the first command.
 
 | Question | Pass |
 | --- | --- |
-| Tool name | the first argument: lowercase letters and digits, single hyphens between words (`fetch-tool`) |
+| Tool name | the first argument: lowercase words of letters and digits, each starting with a letter, with single hyphens between them (`fetch-tool`) |
 | Description | `--abstract` |
 
 Stops when:
@@ -319,9 +319,9 @@ nnscaffold cli status
 Prints one line comparing the tool's `.nn-cli-architecture` marker with nnscaffold's version, as version numbers (`0.9.0` is behind `0.15.0`):
 - **up to date**
 - **behind, no catch-up required:** the marker is behind, but newer than the last version that needs a catch-up
-- **behind:** catch up with the nn-cli-architecture skill
+- **behind:** catch up with the nn-catch-up skill, from the nn-project-updates plugin
 - **ahead:** update nnscaffold
-- **no marker, or a marker that isn't a version:** catch up with the skill
+- **no marker, or a marker that isn't a version:** catch up with the nn-catch-up skill
 
 It changes nothing and always exits successfully. It stops only when there's no tool package below the current folder, or several.
 
@@ -336,6 +336,9 @@ It changes nothing and always exits successfully. It stops only when there's no 
 | `add-use-case` | the use cases' test files and the performer tests' `makeSUT` edit | the use cases, and the edits to the performer and the command file |
 
 - **Between the runs,** tests that name the new types don't compile, because those types don't exist yet.
+- **Placeholders crash the test run.** Each generated `fatalError("nnscaffold: implement …")` stops the whole run when a test reaches it, which hides the other tests' results.
+- **A helper's example tests** are generated with a `.disabled` trait, so they don't run until it's removed.
+- **After `add-command` registers the command,** `FlowFilesTests` fails until the command has a flow file.
 - **What each run prints:** the tests run lists `Tests to write:` and ends with a reminder to run again with `--only production`. The production run prints the search for the `nnscaffold: implement` stubs, and for `add-prompter`, how to ask the prompter. When `add-use-case` can't edit a performer that was changed by hand, each run prints only its own lines to add.
 - **With `--preview`,** only that part's files and edits are shown.
 

@@ -21,7 +21,7 @@ How to run `nnscaffold`, the command-line tool that generates Swift packages, co
 | `--yes` | Treats confirmation prompts as approved. It doesn't stop other prompts, and it doesn't skip the architecture check below. |
 | `--preview` | Shows the files and edits the command would make, and writes nothing. Every command except `cli status` takes it. |
 | `--header` / `--no-header` | `--header` adds a header comment (file name, module, author, date) to each new file. The command stops if git has no `user.name`. Off by default. Every command except `cli status`, `test-plan`, and the `firebase` commands (`add-rules`, `add-functions`, `add-callable`) takes it. |
-| `--only tests` / `--only production` | Writes only the tests or only the production code, so each can be committed on its own. Run `tests` first, then `production`. Only `cli add-command`, `add-helper`, `add-prompter`, and `add-use-case` take it: see **Tests and production in separate runs** in [references/cli.md](references/cli.md). |
+| `--only tests` / `--only production` | Writes only the tests or only the production code. Run `tests` first, then `production`. Only `cli add-command`, `add-helper`, `add-prompter`, and `add-use-case` take it: see **Tests and production in separate runs** in [references/cli.md](references/cli.md). |
 
 Without a terminal (an agent's shell, a script), a question left unanswered stops the command, so pass every value a command would ask for. Each command's "Skipping the questions" table lists the flag for each question. Add `--non-interactive` to make that explicit.
 
@@ -46,7 +46,7 @@ Read the reference for a command group completely before running any command in 
 | --- | --- | --- |
 | `cli`: Swift command-line tools | `init`, `add-command`, `add-kit`, `add-group`, `add-prompter`, `add-helper`, `add-use-case`, `add-flow-tests`, `add-architecture-tests`, `add-update-prompt`, `status` | [references/cli.md](references/cli.md) |
 | `--spec` files for `cli add-command` and `cli add-use-case` | | [references/cli-spec.md](references/cli-spec.md) |
-| `mcp`: Swift MCP servers | `init`, `add-feature`, `add-capability` | [references/mcp.md](references/mcp.md) |
+| `mcp`: Swift MCP servers, and registering one with Claude Code | `init`, `add-feature`, `add-capability` | [references/mcp.md](references/mcp.md) |
 | Packages, test plans, and apps | `package init`, `package add-target`, `test-plan`, `ios init`, `macos init`, `app ui`, `app testing` | [references/apps-and-packages.md](references/apps-and-packages.md) |
 | `firebase`: Firestore rules, Cloud Functions, emulator config, and their tests | `add-rules`, `add-functions`, `add-callable` | [references/firebase.md](references/firebase.md) |
 
