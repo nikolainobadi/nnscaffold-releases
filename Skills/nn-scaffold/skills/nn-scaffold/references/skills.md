@@ -25,7 +25,7 @@ Run it from the folder that holds the `.xcodeproj`, or from a package's own fold
 | Command-line tool | a `Package.swift` that has an executable target and mentions `NnArgumentParser` | the ones `cli init` installs, plus the NnVersionKit skill when `Package.swift` mentions `NnVersionKit` |
 | MCP server | a `Package.swift` that has an executable target and mentions `MCPServerKit` | the ones `mcp init` installs |
 | iOS or macOS app | an `.xcodeproj` in the current folder with an app target. Both project file formats work | the ones `ios init` or `macos init` installs, or both sets when the app builds for both |
-| Plain Swift package | a `Package.swift` in the current folder that's neither a tool nor a server by the rows above | the `nn-architecture` plugin (for naming and splitting types), the unit testing skill, and the `nn-project-updates`, `nnci` (for running tests), and `nnass` (for planning and building changes) plugins |
+| Plain Swift package | a `Package.swift` in the current folder that's neither a tool nor a server by the rows above | this skill (`nn-scaffold`), the `nn-architecture` plugin (for naming and splitting types), the unit testing skill, and the `nn-project-updates`, `nnci` (for running tests), and `nnass` (for planning and building changes) plugins |
 
 A plain package in a folder below isn't counted, so an app's local packages aren't listed.
 
