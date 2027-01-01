@@ -88,6 +88,8 @@ In an Xcode project, omitting the server name uses `<ProjectName>MCPServer` when
 
 The `<Name>MacOS` package starts with a library linked to the app and a `<Name>MacOSTests` target. The command reuses the package on reruns, including after you replace the starter library with your own feature libraries. If the app still uses Xcode’s starter scene body, the command creates `MainScene.swift` and `SettingsScene.swift` and moves the starter `ContentView.swift` beside the main scene when present.
 
+Each generated scene applies `withNnErrorHandling()` to its root content so it can display its own error alerts. For existing or custom macOS scenes, add the modifier to the root content of each scene, including Mac-only scenes in apps that also build for iOS.
+
 Run it from the project folder with Xcode closed. The project must use Xcode's JSON project format and a synchronized app folder. Before applying setup, commit or stash changes, including untracked files, in the top-level folders the command will modify. The app, its hosted tests, and generated packages target macOS 27. The app uses Swift 6 and treats warnings as errors.
 
 Rerun `nnscaffold macos init` or `nnscaffold ios init` to finish a partially scaffolded project. Both reuse existing packages that expose the required libraries and add missing test targets, package registrations, and links.
@@ -162,7 +164,7 @@ The plugin replaces the standalone `nn-package-updates` plugin. Uninstall the st
 
 To resume an unfinished catch-up in another session, commit the `.nn-<kind>-architecture-catch-up.md` file beside the project's architecture marker with your changes, then ask `nn-catch-up` to continue. The file tracks individual findings as checkboxes. If it uses the older plan table, the skill carries forward the findings that still apply. The skill removes the catch-up file when it advances the marker after the catch-up.
 
-When catching up an iOS or macOS app that still uses `project.pbxproj`, start with the guidance in the architecture skill's `references/catch-up.md` for converting to the JSON `project.xcproj` format. Check that everyone who opens the project and every CI job can use the new format. If anyone still needs Xcode 26, keep the existing format and record an architecture exception.
+When catching up an iOS or macOS app that still uses `project.pbxproj`, start with `references/xcode-project-format.md` in the `nn-app-architecture` skill for guidance on converting to the JSON `project.xcproj` format. Check that everyone who opens the project and every CI job can use the new format. If anyone still needs Xcode 26, keep the existing format and record an architecture exception.
 
 Run `/nn-project-updates:nn-package-updates` to check your own Swift packages in SwiftPM and Xcode projects. The skill explains what updates require and updates lockfiles on request. `nn-catch-up` also reports available package updates. Those updates are optional for advancing an architecture marker.
 
@@ -171,6 +173,8 @@ The `nn-firebase-backend` plugin includes `nn-firestore-rules` and `nn-cloud-fun
 The `nn-ios-architecture` skill puts new iOS features in `<Name>iOS`, with one library per feature. Keep feature libraries independent and put code they share in support libraries. During catch-up, rename an existing `<Name>Features` package to `<Name>iOS` or follow the iOS architecture skill's `references/combining-packages.md` to move separate feature packages into `<Name>iOS` one library at a time. For apps that ship on both iOS and macOS, put feature and support libraries used by both platforms in `<Name>Core` and platform-specific feature libraries in `<Name>iOS` and `<Name>MacOS`.
 
 For an iOS app without an architecture marker, `nn-catch-up` loads `nn-ios-first-catch-up` to review the whole app in parts. It saves findings as it goes, puts them in the order they need to be addressed, and highlights bugs users could notice.
+
+The `nn-ios-architecture` and `nn-macos-architecture` plugins depend on `nn-app-architecture` for shared SwiftUI rules on view models, navigation, error handling, and load states. Existing iOS rule numbers still apply to exceptions and catch-up findings. The macOS skill puts models, storage, and other non-UI logic in `<Name>Core`. It also uses view models for selections and typed IDs for windows, including in Mac-only code in cross-platform apps. It calls for loading data on demand, keeping previous content visible during reloads and after failures, and reloading affected screens after a save. Catch-ups check both the shared and platform rules. For a macOS app without an architecture marker, `nn-catch-up` reviews the app target and its local packages.
 
 For command arguments, flags, spec formats, working directories, and stopping conditions, install the `nn-scaffold` reference skill:
 
