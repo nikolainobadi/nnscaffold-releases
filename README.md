@@ -84,7 +84,7 @@ In an Xcode project, omitting the server name uses `<ProjectName>MCPServer` when
 
 ## macOS app setup
 
-`nnscaffold macos init` sets up a new Xcode project as a macOS app: it moves the app folder into the standard layout, adds an `AppLauncher` and blank `TestApp` for unit tests, creates UI, macOS, and Testing packages and a missing unit test target, and links the packages to the appropriate targets. Pass `--ui-tests` to create a missing UI test target. The command reuses an existing UI test target with either invocation. Without a UI test target, a new Testing package contains only `<Name>Testing`. It also installs the `nn-swift-ui-kit`, `nn-test-kit`, `nn-testing`, and `nn-macos-architecture` skills and the `nn-project-updates` plugin when the `claude` command is available. See [Skills](#skills) for marketplace requirements.
+`nnscaffold macos init` sets up a new Xcode project as a macOS app: it moves the app folder into the standard layout, adds an `AppLauncher` and blank `TestApp` for unit tests, creates UI, macOS, and Testing packages and a missing unit test target, and links the packages to the appropriate targets. Pass `--ui-tests` to create a missing UI test target. The command reuses an existing UI test target with either invocation. Without a UI test target, a new Testing package contains only `<Name>Testing`. It also installs the `nn-swift-ui-kit`, `nn-test-kit`, `nn-testing`, and `nn-macos-architecture` skills and the `nn-project-updates`, `nnci`, and `nnass` plugins when the `claude` command is available. See [Skills](#skills) for marketplace requirements.
 
 The `<Name>MacOS` package starts with a library linked to the app and a `<Name>MacOSTests` target. The command reuses the package on reruns, including after you replace the starter library with your own feature libraries. If the app still uses Xcode’s starter scene body, the command creates `MainScene.swift` and `SettingsScene.swift` and moves the starter `ContentView.swift` beside the main scene when present.
 
@@ -144,9 +144,13 @@ Register `nn-private-skills-marketplace` before using commands that install arch
 
 Use the architecture skills for project structure and your preferred workflow for planning and implementation. The `nn-architecture` skill defines the formats for architecture exceptions and changelogs.
 
-To install missing Claude Code skills for an existing NnArgumentParser tool, MCPServerKit server, or iOS or macOS app, run `nnscaffold skills sync --preview` from the folder containing the `.xcodeproj` or from the standalone Swift package folder. Run `nnscaffold skills sync` from the same folder to install the listed skills for that project. From an Xcode project folder, sync also picks up supported tools and servers in immediate subfolders.
+To install missing Claude Code skills for an existing NnArgumentParser tool, MCPServerKit server, iOS or macOS app, or plain Swift package, run `nnscaffold skills sync --preview` from the folder containing the `.xcodeproj` or `Package.swift`. Run `nnscaffold skills sync` from the same folder to install the listed skills for that project. From an Xcode project folder, sync also picks up supported tools and servers in immediate subfolders.
 
 Sync uses the corresponding `init` commands’ skill sets and includes the NnVersionKit skill for tools that use it. Plugins explicitly disabled in `.claude/settings.json` stay disabled. If your app still contains only Xcode’s starter files, run `nnscaffold ios init` or `nnscaffold macos init` first.
+
+`cli init`, `mcp init`, `ios init`, and `macos init` install the Claude Code plugins `nnci` for running tests and `nnass` for planning and building changes. `nnci` comes from `nn-skills-marketplace` and `nnass` from `nn-private-skills-marketplace`. For a plain Swift package, sync installs those plugins along with any missing `nn-architecture`, `nn-testing`, and `nn-project-updates` plugins.
+
+When the report lists workflow setup steps, open a new Claude Code session in the indicated folder. If the report suggests `nnscaffold test-plan` and the app has no test plan, run that first. Then run `/nnci:setup`, commit the setup changes, and run `/nnass:setup`.
 
 `cli init`, `mcp init`, `ios init`, and `macos init` install `nn-project-updates` for new projects. For an existing project, register the private marketplace, then run this from the project root to enable the plugin for that project:
 

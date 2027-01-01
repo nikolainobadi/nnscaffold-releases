@@ -114,7 +114,9 @@ Run it from the folder holding a new Xcode iOS project, before changing anything
 - Swift 6, warnings as errors, portrait only
 - the bundle identifier, when given. It's asked for only while it's Xcode's placeholder: a bundle identifier already set is kept, and `--bundle-id` is ignored
 
-**Installs:** the NnSwiftUIKit and NnTestKit API skills, the unit testing skill, the UI testing skill, the `nn-ios-architecture` skill, and the `nn-project-updates` plugin (for catching the app up later).
+**Installs:** the NnSwiftUIKit and NnTestKit API skills, the unit testing skill, the UI testing skill, the `nn-ios-architecture` skill, the `nn-project-updates` plugin (for catching the app up later), the `nnci` plugin (for running tests), and the `nnass` plugin (for planning and building changes). The `nnci` and `nnass` tools themselves aren't installed or set up, only their plugins.
+
+**Setup steps:** when the current folder has no `.nnci/nnci.json`, the report ends with the steps for setting up nnci and nnass there, in a new Claude Code session: run `nnscaffold test-plan` if the app has no test plan yet, run `/nnci:setup`, commit the changes, then run `/nnass:setup`. Pass them on to the user, and run them only when asked. A rerun with nothing left to do shows them too. A project that has the file gets no steps, and `--preview` doesn't show them.
 
 | Question | Pass |
 | --- | --- |
@@ -161,7 +163,8 @@ The same as `ios init`, for a new Xcode project to set up as a macOS-only app. T
   - **On a rerun:** a project set up before this existed gets only the test plan and the scheme link.
 - **Marker:** writes `.nn-macos-architecture` beside the `.xcodeproj` in place of `.nn-ios-architecture`, under the same conditions. It's still written when the test plan can't be updated.
 - **UI tests are opt-in:** a missing UI test target is created only with `--ui-tests`. Without it, the Testing package has only `<Name>Testing`, the app target links no testing library, and no `<Name>UITests/` folder or name can stop the run. A UI test target already in the project is reused and linked either way, with `<Name>UITesting` and `<Name>TestVariables`.
-- **Installs:** the NnSwiftUIKit and NnTestKit API skills, the unit testing skill, the `nn-project-updates` plugin, and the `nn-macos-architecture` skill in place of `nn-ios-architecture` (no UI testing skill).
+- **Installs:** the NnSwiftUIKit and NnTestKit API skills, the unit testing skill, the `nn-macos-architecture` skill in place of `nn-ios-architecture`, and the `nn-project-updates`, `nnci`, and `nnass` plugins (no UI testing skill). As with `ios init`, the `nnci` and `nnass` tools themselves aren't installed or set up.
+- **Setup steps:** the same as for `ios init`, without the `nnscaffold test-plan` step.
 
 `--bundle-id`, `--header`, and `--preview` work as in `ios init`, and so do the stop conditions, apart from the UI test target ones above.
 

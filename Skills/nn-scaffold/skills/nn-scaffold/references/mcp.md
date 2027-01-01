@@ -23,9 +23,13 @@ Run it from the folder that should hold `<Name>/`. With one `.xcodeproj` there, 
 
 **Test plan:** with an `.xcodeproj`, it creates `<App>/TestPlans/AllUnitTests.xctestplan`, or adds the unit test targets missing from it (existing packages', the new server's, and the Xcode project's own), and links it to the `<App>` scheme, so there's no need to run `nnscaffold test-plan` afterward. When it can't, such as when the scheme isn't shared, it still creates the server, leaves the test plan and scheme alone, and reports the problem and the fix. Make that fix, then run `nnscaffold test-plan`; don't run `mcp init` again. A standalone server gets no test plan, and the report doesn't mention one.
 
-**Installs:** the MCPServerKit API skill, the nnscaffold skill, the MCP architecture skill, the `nn-project-updates` plugin (for catching the server up later), and the unit testing skill with `claude plugin install`, in the folder holding the `.xcodeproj`, or in `<Name>/` for a standalone server.
+**Installs:** the MCPServerKit API skill, the nnscaffold skill, the MCP architecture skill, the `nn-project-updates` plugin (for catching the server up later), the unit testing skill, the `nnci` plugin (for running tests), and the `nnass` plugin (for planning and building changes) with `claude plugin install`, in the folder holding the `.xcodeproj`, or in `<Name>/` for a standalone server. The `nnci` and `nnass` tools themselves aren't installed or set up, only their plugins.
 
 **Prints:** the files created and edited, the tests added to the test plan when there's an `.xcodeproj`, the skills installed, and the command to add the first feature.
+
+**Setup steps:** the report ends with the steps for setting up nnci and nnass, in a new Claude Code session: run `/nnci:setup`, commit the changes, then run `/nnass:setup`. Pass them on to the user, and run them only when asked. `--preview` doesn't show them.
+- For a standalone server, they're always shown, and they're for `<Name>/`, not the current folder.
+- With an `.xcodeproj`, they're for the current folder, and are left out when it has `.nnci/nnci.json`.
 
 | Question | Pass |
 | --- | --- |

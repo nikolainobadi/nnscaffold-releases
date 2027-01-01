@@ -29,7 +29,9 @@ A tool named after the app, ignoring case (`nelix` for a `Nelix` project), goes 
 
 The generated tool looks for a new version while a command runs and drops the lookup when the process exits, so a tool whose commands all finish first may never show the prompt. The prompt appears for a new minor or major version, not for a patch release alone. To change that, edit the `policy:` in `makeToolUpdater` in `DefaultContextFactory.swift`.
 
-It then installs the tool's Claude Code plugins, including `nn-cli-architecture` and `nn-project-updates` (for catching the tool up later), lists them in the report, and prints the command to add the first command.
+It then installs the tool's Claude Code plugins, including `nn-cli-architecture`, `nn-project-updates` (for catching the tool up later), `nnci` (for running tests), and `nnass` (for planning and building changes), lists them in the report, and prints the command to add the first command. The `nnci` and `nnass` tools themselves aren't installed or set up, only their plugins.
+
+When the current folder has no `.nnci/nnci.json`, the report ends with the steps for setting up nnci and nnass there, in a new Claude Code session: run `/nnci:setup`, commit the changes, then run `/nnass:setup`. Pass them on to the user, and run them only when asked. A project that has the file gets no steps, and `--preview` doesn't show them.
 
 | Question | Pass |
 | --- | --- |
