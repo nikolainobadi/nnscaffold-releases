@@ -148,7 +148,9 @@ Use the architecture skills for project structure and your preferred workflow fo
 
 To install missing Claude Code skills for an existing NnArgumentParser tool, MCPServerKit server, iOS or macOS app, or plain Swift package, run `nnscaffold skills sync --preview` from the folder containing the `.xcodeproj` or `Package.swift`. Run `nnscaffold skills sync` from the same folder to install the listed skills for that project. From an Xcode project folder, sync also picks up supported tools and servers in immediate subfolders.
 
-Sync uses the corresponding `init` commands’ skill sets and includes the NnVersionKit skill for tools that use it. Plugins explicitly disabled in `.claude/settings.json` stay disabled. If your app still contains only Xcode’s starter files, run `nnscaffold ios init` or `nnscaffold macos init` first.
+Sync uses the corresponding `init` commands’ skill sets and adds reference skills for supported Swift package dependencies. It checks the current folder’s `Package.swift` and, when run beside an `.xcodeproj`, also checks app project files and `Package.swift` files in immediate subfolders. Plugins explicitly disabled in `.claude/settings.json` stay disabled. If your app still contains only Xcode’s starter files, run `nnscaffold ios init` or `nnscaffold macos init` first.
+
+For iOS and macOS apps, sync also installs `nn-firebase-backend` from `nn-private-skills-marketplace` when it detects NnFireKit, `firebase.json` or `.firebaserc` at the project root, or `GoogleService-Info.plist` in the app’s source folder.
 
 `cli init`, `mcp init`, `ios init`, and `macos init` install the Claude Code plugins `nnci` for running tests and `nnass` for planning and building changes. `nnci` comes from `nn-skills-marketplace` and `nnass` from `nn-private-skills-marketplace`. For a plain Swift package, sync installs those plugins along with any missing `nn-scaffold`, `nn-architecture`, `nn-testing`, and `nn-project-updates` plugins.
 
